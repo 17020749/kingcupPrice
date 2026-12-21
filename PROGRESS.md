@@ -43,7 +43,7 @@
 
 ### 2026-12-21 — Daily ISR and on-demand cache invalidation
 
-- [x] Bật Vercel ISR cho trang chủ với TTL 24 giờ.
+- [x] Bật Vercel ISR cho trang chủ với TTL 7 ngày (604.800 giây).
 - [x] Thêm cấu hình bypass token cho yêu cầu on-demand revalidation.
 - [x] Sau khi Admin thêm/sửa/xóa catalog, yêu cầu revalidate đúng deployment hiện tại.
 - [x] Bỏ cache RAM theo Function instance để tránh giữ dữ liệu cũ trong lần tạo lại trang.
