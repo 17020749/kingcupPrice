@@ -1,8 +1,9 @@
 import { getCatalog } from '../utils/catalog-store';
 
 export default defineEventHandler(async (event) => {
-  // Short shared edge cache keeps public reads fast without leaving product data stale for long.
-  setHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=5');
+  // The homepage is cached with Vercel ISR. Keep this data endpoint uncached so
+  // each page generation reads the current catalog source.
+  setHeader(event, 'Cache-Control', 'private, no-store');
 
   try {
     return await getCatalog();
