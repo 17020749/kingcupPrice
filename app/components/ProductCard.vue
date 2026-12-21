@@ -8,28 +8,29 @@ function openPartner(url: string) {
 </script>
 
 <template>
-  <article class="finance-card">
-    <div class="finance-card-top">
-      <div class="finance-logo">
+  <article class="loan-card">
+    <div class="loan-card-brand">
+      <div class="loan-card-image">
         <img v-if="product.logoUrl" :src="product.logoUrl" :alt="product.provider" loading="lazy">
         <span v-else>{{ product.provider.slice(0, 1).toUpperCase() }}</span>
       </div>
-      <span v-if="product.badge" class="finance-badge">{{ product.badge }}</span>
-      <span v-else class="finance-category">{{ product.category }}</span>
+      <div class="loan-card-heading">
+        <small>{{ product.provider }}</small>
+        <h3>{{ product.name }}</h3>
+      </div>
+      <span v-if="product.badge" class="loan-card-badge">{{ product.badge }}</span>
     </div>
-    <div class="finance-provider">{{ product.provider }}</div>
-    <h3>{{ product.name }}</h3>
-    <p class="finance-summary">{{ product.description }}</p>
-    <div class="finance-facts">
-      <div><span>Hạn mức / giá trị</span><b>{{ product.amountInfo }}</b></div>
-      <div><span>Lãi suất / chi phí</span><b>{{ product.rateInfo }}</b></div>
-      <div><span>Kỳ hạn / điều khoản</span><b>{{ product.termInfo }}</b></div>
+    <div class="loan-card-amounts">
+      <div><small>Khoản vay đầu tiên</small><strong>{{ product.firstLoanAmount || 'Xem tại đối tác' }}</strong></div>
+      <div><small>Khoản vay tối đa</small><strong>{{ product.maxLoanAmount || 'Xem tại đối tác' }}</strong></div>
     </div>
-    <div class="finance-card-bottom">
-      <span>Thông tin có thể thay đổi theo chính sách đối tác.</span>
-      <button :disabled="!product.affiliateUrl" @click="openPartner(product.affiliateUrl)">
-        {{ product.affiliateUrl ? 'Xem tại đối tác' : 'Đang cập nhật' }} <span>↗</span>
-      </button>
+    <div class="loan-card-meta">
+      <span>Độ tuổi</span><b>{{ product.ageRange || 'Theo điều kiện đối tác' }}</b>
     </div>
+    <p class="loan-card-note">{{ product.description }}</p>
+    <button class="loan-card-cta" :disabled="!product.affiliateUrl" @click="openPartner(product.affiliateUrl)">
+      {{ product.affiliateUrl ? 'VAY NGAY' : 'ĐANG CẬP NHẬT' }} <span>↗</span>
+    </button>
+    <small class="loan-card-disclaimer">Điều kiện, lãi suất và phê duyệt do đơn vị cung cấp quyết định.</small>
   </article>
 </template>
