@@ -65,7 +65,7 @@ Dùng một giá trị ngẫu nhiên riêng cho từng secret. Sau khi thêm ho�
 ### Cache trang chủ
 
 - Trang `/` dùng Vercel ISR với thời gian cache 86.400 giây (24 giờ).
-- Khi Admin thêm, sửa hoặc xóa sản phẩm, server ghi catalog trước rồi gửi yêu cầu `x-prerender-revalidate` đến đúng deployment hiện tại.
+- Khi Admin thêm, sửa hoặc xóa sản phẩm, server ghi catalog trước rồi gửi yêu cầu `x-prerender-revalidate` đến chính hostname mà Admin đang truy cập (branch alias trên Preview hoặc domain Production), kèm cookie để vượt qua Deployment Protection nếu cần.
 - Nếu yêu cầu revalidate thành công, Vercel tạo lại cache trang chủ; nếu thất bại, Admin vẫn báo rõ dữ liệu đã lưu nhưng cần kiểm tra cấu hình revalidation.
 - Khi ISR hết hạn theo thời gian, request tiếp theo kích hoạt tái tạo nền theo cơ chế stale-while-revalidate.
 
