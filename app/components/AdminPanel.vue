@@ -250,7 +250,7 @@ async function deleteProduct(product: Product) {
   notice.value = '';
   saving.value = true;
   try {
-    const result = await $fetch<{ success: boolean; catalog: CatalogData }>('/api/admin/catalog', {
+    const result = await $fetch<{ success: boolean; catalog: CatalogData; revalidated: boolean }>('/api/admin/catalog', {
       method: 'PUT',
       body: {
         categories: props.categories,
