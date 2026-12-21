@@ -3,11 +3,11 @@
  * admin write. Vercel scopes x-prerender-revalidate to this deployment.
  */
 export async function revalidateHomePage(): Promise<{ revalidated: boolean }> {
-  const bypassToken = process.env.VERCEL_BYPASS_TOKEN?.trim();
+  const bypassToken = process.env.BYPASS_TOKEN?.trim();
   const deploymentHost = process.env.VERCEL_URL?.trim();
 
   if (!bypassToken || !deploymentHost) {
-    console.warn('[isr] VERCEL_BYPASS_TOKEN or VERCEL_URL is missing; homepage cache was not revalidated.');
+    console.warn('[isr] BYPASS_TOKEN or VERCEL_URL is missing; homepage cache was not revalidated.');
     return { revalidated: false };
   }
 
