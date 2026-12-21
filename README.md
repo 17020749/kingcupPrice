@@ -33,20 +33,43 @@ npm run preview
 
 ## Cấu hình Vercel
 
-Blob Store cần được kết nối với Project trên môi trường Production và Preview. Code dùng OIDC của Vercel qua `@vercel/blob`; không đưa Blob token vào frontend hoặc repository.
+Code dùng OIDC của Vercel qua `@vercel/blob`; không đưa Blob token vào frontend hoặc repository.
 
-Trong Vercel Project → Settings → Environment Variables, tạo hai biến cho Production và Preview:
+### Blob Store
 
+Cần hai Blob Store được kết nối với cùng Vercel Project:
+
+- **Public Blob Store hiện tại**: tiếp tục giữ `BLOB_STORE_ID` hiện tại để lưu ảnh sản phẩm trong `images/products/`. Không đổi hoặc xóa store này.
+- **Private Blob Store mới**: tạo một store có Access = Private, kết nối với cùng Project, rồi thêm biến `BLOB_CATALOG_STORE_ID` bằng Store ID của store mới.
+
+Khi `BLOB_CATALOG_STORE_ID` được cấu hình, lần đọc catalog đầu tiên sẽ tự động sao chép `data/catalog.json` từ Public Blob Store cũ sang Private Blob Store mới (nếu file cũ tồn tại). Các ảnh vẫn giữ URL Public Blob hiện tại. Không xóa store cũ trước khi xác nhận migration thành công.
+
+### Environment Variables
+
+Trong Vercel Project → Settings → Environment Variables, tạo các biến sau cho **Preview và Production**:
+
+- `BLOB_CATALOG_STORE_ID`: Store ID của Private Blob Store mới.
+- `BYPASS_TOKEN`: secret để xác thực yêu cầu làm mới ISR.
 - `NUXT_ADMIN_PASSWORD`: mật khẩu quản trị mạnh và duy nhất.
 - `NUXT_ADMIN_SESSION_SECRET`: chuỗi ngẫu nhiên tối thiểu 32 ký tự.
 
-Có thể sinh session secret bằng:
+Có thể tạo secret bằng:
 
 ```bash
 openssl rand -base64 48
+openssl rand -hex 32
 ```
 
-Sau khi thêm biến môi trường, redeploy Project để Functions nhận cấu hình. Không commit giá trị bí mật.
+Dùng một giá trị ngẫu nhiên riêng cho từng secret. Sau khi thêm hoặc thay đổi biến môi trường, redeploy Preview/Production tương ứng để cấu hình ISR được tạo lại. Không commit giá trị bí mật.
+
+### Cache trang chủ
+
+- Trang `/` dùng Vercel ISR với thời gian cache 86.400 giây (24 giờ).
+- Khi Admin thêm, sửa hoặc xóa sản phẩm, server ghi catalog trước rồi gửi yêu cầu `x-prerender-revalidate` đến chính hostname mà Admin đang truy cập (branch alias trên Preview hoặc domain Production), kèm cookie để vượt qua Deployment Protection nếu cần.
+- Nếu yêu cầu revalidate thành công, Vercel tạo lại cache trang chủ; nếu thất bại, Admin vẫn báo rõ dữ liệu đã lưu nhưng cần kiểm tra cấu hình revalidation.
+- Khi ISR hết hạn theo thời gian, request tiếp theo kích hoạt tái tạo nền theo cơ chế stale-while-revalidate.
+
+Private Blob Store được đọc với `useCache: false` trong lúc render/revalidate để bảo đảm dữ liệu mới nhất sau khi ghi. Việc bypass Blob CDN chỉ xảy ra khi cần tạo trang mới; khách truy cập thông thường nhận trang đã cache từ Vercel ISR.
 
 ## Upload ảnh
 

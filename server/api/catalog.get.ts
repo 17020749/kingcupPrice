@@ -1,7 +1,9 @@
 import { getCatalog } from '../utils/catalog-store';
 
 export default defineEventHandler(async (event) => {
-  setHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=15');
+  // The homepage is cached with Vercel ISR. Keep this data endpoint uncached so
+  // each page generation reads the current catalog source.
+  setHeader(event, 'Cache-Control', 'private, no-store');
 
   try {
     return await getCatalog();

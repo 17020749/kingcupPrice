@@ -5,6 +5,18 @@ export default defineNuxtConfig({
     adminPassword: '',
     adminSessionSecret: '',
   },
+  routeRules: {
+    // Cache the product homepage for 24 hours; admin writes trigger on-demand revalidation.
+    '/': { isr: 86_400 },
+  },
+  nitro: {
+    vercel: {
+      config: {
+        // Required by Vercel for x-prerender-revalidate requests.
+        bypassToken: process.env.BYPASS_TOKEN,
+      },
+    },
+  },
   css: ['~/assets/css/main.css'],
   app: {
     head: {

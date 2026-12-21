@@ -1,9 +1,24 @@
-import { list, put } from '@vercel/blob';
+import { get, head, put } from '@vercel/blob';
 import { categories, sampleProducts } from '../../app/data/products';
 import type { CatalogData, Product, ProductCategory, ProductVisual } from '../../app/types/product';
 
 const CATALOG_PATH = 'data/catalog.json';
 const VALID_VISUALS: ProductVisual[] = ['box', 'tape', 'film', 'pouch', 'bubble', 'bag'];
+
+type PublicBlobOptions = { access: 'public' };
+type PrivateBlobOptions = { access: 'private'; storeId: string; useCache?: false };
+type CatalogBlobOptions = PublicBlobOptions | PrivateBlobOptions;
+
+function getPrivateCatalogStoreId(): string | null {
+  return process.env.BLOB_CATALOG_STORE_ID?.trim() || null;
+}
+
+function getCatalogBlobOptions(): CatalogBlobOptions {
+  const storeId = getPrivateCatalogStoreId();
+  return storeId
+    ? { access: 'private', storeId, useCache: false }
+    : { access: 'public' };
+}
 
 function makeDefaultCatalog(): CatalogData {
   return {
@@ -13,15 +28,34 @@ function makeDefaultCatalog(): CatalogData {
   };
 }
 
-async function findCatalogBlob() {
-  const result = await list({ prefix: CATALOG_PATH, limit: 10 });
-  return result.blobs.find((blob) => blob.pathname === CATALOG_PATH);
+function isBlobNotFound(error: any): boolean {
+  return error?.name === 'BlobNotFoundError' || error?.statusCode === 404;
 }
 
-async function downloadCatalog(url: string): Promise<CatalogData> {
-  const response = await fetch(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error('Không thể đọc catalog.json từ Vercel Blob.');
-  return normaliseCatalog(await response.json());
+async function readCatalogFromBlob(options: CatalogBlobOptions): Promise<CatalogData | null> {
+  try {
+    const result = await get(CATALOG_PATH, options);
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+
+    const input = await new Response(result.stream).json();
+    return normaliseCatalog(input);
+  } catch (error) {
+    if (isBlobNotFound(error)) return null;
+    throw error;
+  }
+}
+
+async function writeCatalogToBlob(catalog: CatalogData, etag?: string): Promise<void> {
+  const options = getCatalogBlobOptions();
+  await put(CATALOG_PATH, JSON.stringify(catalog), {
+    access: options.access,
+    ...(options.access === 'private' ? { storeId: options.storeId } : {}),
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json; charset=utf-8',
+    cacheControlMaxAge: 60,
+    ...(etag ? { ifMatch: etag } : {}),
+  });
 }
 
 export function normaliseCatalog(input: unknown): CatalogData {
@@ -103,44 +137,62 @@ export function normaliseCatalog(input: unknown): CatalogData {
 }
 
 export async function getCatalog(): Promise<CatalogData> {
-  const blob = await findCatalogBlob();
+  const privateStoreId = getPrivateCatalogStoreId();
 
-  if (!blob) {
+  if (!privateStoreId) {
+    // Backward-compatible mode until BLOB_CATALOG_STORE_ID is configured.
+    const existing = await readCatalogFromBlob({ access: 'public' });
+    if (existing) return existing;
+
     const initial = makeDefaultCatalog();
-    await put(CATALOG_PATH, JSON.stringify(initial), {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json; charset=utf-8',
-      cacheControlMaxAge: 60,
-    });
+    await writeCatalogToBlob(initial);
     return initial;
   }
 
-  return downloadCatalog(blob.url);
+  const privateOptions: PrivateBlobOptions = {
+    access: 'private',
+    storeId: privateStoreId,
+    useCache: false,
+  };
+
+  const existingPrivate = await readCatalogFromBlob(privateOptions);
+  if (existingPrivate) return existingPrivate;
+
+  // One-time migration: preserve the current catalog in the existing Public Blob
+  // store when the new Private Blob store is empty.
+  const legacyPublic = await readCatalogFromBlob({ access: 'public' });
+  const initial = legacyPublic ?? makeDefaultCatalog();
+  await writeCatalogToBlob(initial);
+
+  console.info(
+    legacyPublic
+      ? '[catalog] Migrated data/catalog.json from the existing Public Blob store to the Private catalog store.'
+      : '[catalog] Initialized data/catalog.json in the Private catalog store.',
+  );
+
+  return initial;
 }
 
 export async function saveCatalog(input: unknown): Promise<CatalogData> {
   const nextCatalog = normaliseCatalog(input);
-  const currentBlob = await findCatalogBlob();
+  const privateStoreId = getPrivateCatalogStoreId();
 
   try {
-    await put(CATALOG_PATH, JSON.stringify(nextCatalog), {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json; charset=utf-8',
-      cacheControlMaxAge: 60,
-      ...(currentBlob?.etag ? { ifMatch: currentBlob.etag } : {}),
-    });
+    const currentBlob = privateStoreId
+      ? await head(CATALOG_PATH, { storeId: privateStoreId })
+      : await head(CATALOG_PATH);
+    await writeCatalogToBlob(nextCatalog, currentBlob.etag);
   } catch (error: any) {
-    if (error?.name === 'BlobPreconditionFailedError') {
+    if (isBlobNotFound(error)) {
+      await writeCatalogToBlob(nextCatalog);
+    } else if (error?.name === 'BlobPreconditionFailedError') {
       throw createError({
         statusCode: 409,
         statusMessage: 'Dữ liệu vừa được thay đổi ở nơi khác. Hãy tải lại trang quản trị rồi thử lại.',
       });
+    } else {
+      throw error;
     }
-    throw error;
   }
 
   return nextCatalog;
