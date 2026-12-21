@@ -180,7 +180,7 @@ export async function saveCatalog(input: unknown): Promise<CatalogData> {
   try {
     const currentBlob = await head(
       CATALOG_PATH,
-      privateStoreId ? { storeId: privateStoreId } : {},
+      privateStoreId ? { access: 'private' as const, storeId: privateStoreId } : { access: 'public' as const },
     );
     await writeCatalogToBlob(nextCatalog, currentBlob.etag);
   } catch (error: any) {
