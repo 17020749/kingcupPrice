@@ -37,3 +37,62 @@
 @media(max-width:1000px){.finance-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-nav-links{gap:15px}.finance-hero-grid{gap:25px}.finance-how-grid,.finance-knowledge{gap:40px}}
 @media(max-width:700px){.finance-container{width:calc(100% - 34px)}.finance-header{height:70px}.finance-nav-links{display:none}.finance-nav-cta{padding:10px 12px;font-size:9px}.finance-hero{padding:57px 0 25px}.finance-hero-grid{grid-template-columns:1fr;gap:15px}.finance-hero h1{font-size:clamp(43px,11vw,58px)}.finance-hero-copy>p{font-size:12px}.finance-search{height:54px}.finance-search input{font-size:10px}.finance-search button{padding:0 12px;font-size:9px}.finance-trust{gap:10px;font-size:8px}.finance-hero-visual{height:330px}.finance-hero-panel{width:80%;padding:20px}.finance-panel-title h2{font-size:30px}.orbit-one{width:330px;height:195px}.orbit-two{width:280px;height:280px}.finance-float-a{right:0;top:18px}.finance-float-b{left:0;bottom:12px}.finance-float{padding:9px}.finance-hero-foot{margin-top:24px}.finance-category-section,.finance-products-section,.finance-knowledge-section{padding:65px 0}.finance-section-intro{align-items:flex-start;flex-direction:column;gap:12px}.finance-section-intro h2,.finance-knowledge h2{font-size:33px}.finance-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.finance-category-tile{min-height:145px;padding:14px}.finance-toolbar{align-items:flex-start;flex-direction:column}.finance-toolbar label{align-self:flex-end}.finance-tabs{gap:4px}.finance-tabs button{padding:8px;font-size:9px}.finance-product-grid{grid-template-columns:1fr}.finance-card{min-height:0}.finance-summary{min-height:0}.finance-how-section{padding:65px 0}.finance-how-grid,.finance-knowledge{grid-template-columns:1fr;gap:32px}.finance-how-grid h2{font-size:40px}.finance-steps article{grid-template-columns:25px 40px 1fr;gap:10px}.finance-footer-main{align-items:flex-start;flex-direction:column;gap:13px;padding:27px 0}.finance-footer-main>p{margin:0}.finance-footer-bottom{align-items:flex-start;flex-direction:column;gap:12px}.finance-footer-bottom>div{flex-wrap:wrap;gap:13px}.admin-backdrop{padding:0;place-items:end center}.admin-panel{width:100%;max-height:96vh;border-radius:13px 13px 0 0}.admin-content{padding:15px}.admin-header{padding:16px}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .admin-wide{grid-column:auto}.admin-row-actions{flex-direction:column}.admin-product-row{gap:8px}}
 @media(max-width:360px){.finance-nav-cta{font-size:8px}.finance-hero h1{font-size:40px}.finance-category-tile>b{font-size:10px}.finance-card-bottom{align-items:flex-start;flex-direction:column}.finance-card-bottom>span{max-width:none}}
+
+/* Conversion-first loan directory palette: deep teal + warm orange */
+:root{--f-ink:#18312f;--f-muted:#71817f;--f-line:#e4ebe8;--f-navy:#123b3a;--f-gold:#e87945;--f-paper:#f5f8f6}
+.finance-site{color:#18312f;background:#f5f8f6}
+.finance-header{background:#fffffff2;border-color:#e5ece8}
+.finance-brand-mark{background:#123b3a;border-radius:10px}.finance-brand-mark span{color:#f29a6e}
+.finance-brand small,.finance-nav-links a:hover{color:#c66a3e}
+.finance-nav-cta{background:#123b3a}.finance-nav-cta span{color:#f29a6e}
+.finance-kicker{color:#b96c43}
+.finance-footer{background:#102c2b}
+.finance-footer-main>a:last-child{color:#f0a078}
+.finance-footer-bottom a{color:#c3d0cb}
+.loan-intro{padding:43px 0 34px;background:linear-gradient(115deg,#123b3a,#1d5049);color:#fff}
+.loan-intro-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.loan-intro .finance-kicker{color:#f3ad83}
+.loan-intro h1{margin:13px 0 10px;font:500 clamp(34px,4vw,48px)/1.12 Georgia,serif;letter-spacing:-1.3px}
+.loan-intro h1 em{color:#f3ad83;font-weight:400}
+.loan-intro p{max-width:570px;margin:0;color:#d1e0da;font-size:12px;line-height:1.8}
+.loan-intro-side{display:flex;align-items:center;gap:12px;padding:13px 17px;border:1px solid #ffffff38;border-radius:7px;background:#ffffff0c}
+.loan-intro-side b{font:500 34px Georgia;color:#f4a078}
+.loan-intro-side span{font-size:8px;line-height:1.6;letter-spacing:1px;color:#d0ddd8}
+.loan-list-section{min-height:65vh;padding:36px 0 65px;background:#f5f8f6}
+.loan-list-heading{display:flex;align-items:end;justify-content:space-between;gap:15px}
+.loan-list-heading h2{margin:7px 0 0;font:500 29px Georgia;color:#18312f}
+.loan-list-heading label{color:#758581;font-size:10px}
+.loan-list-heading select{margin-left:7px;padding:9px 11px;border:1px solid #dce6e1;border-radius:5px;background:#fff;color:#29423d;font-size:10px}
+.loan-filter-tabs{display:flex;gap:8px;overflow-x:auto;margin:20px 0 18px;padding-bottom:5px}
+.loan-filter-tabs button{flex:0 0 auto;padding:9px 14px;border:1px solid #dce6e1;border-radius:5px;background:#fff;color:#6e7d79;font-size:10px;white-space:nowrap}
+.loan-filter-tabs button.active{border-color:#123b3a;background:#123b3a;color:#fff}
+.loan-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.loan-card{display:flex;flex-direction:column;padding:17px;border:1px solid #e1e9e5;border-radius:9px;background:#fff;box-shadow:0 4px 18px #123b3a08;transition:transform .2s,border-color .2s,box-shadow .2s}
+.loan-card:hover{transform:translateY(-3px);border-color:#b9d0c6;box-shadow:0 12px 30px #123b3a12}
+.loan-card-brand{display:flex;align-items:center;gap:11px;min-height:58px}
+.loan-card-image{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;overflow:hidden;border:1px solid #e8eeeb;border-radius:9px;background:#f7faf8;color:#c66a3e;font:600 22px Georgia}
+.loan-card-image img{width:100%;height:100%;object-fit:contain}
+.loan-card-heading{min-width:0;flex:1}
+.loan-card-heading small{display:block;margin-bottom:5px;color:#9a765f;font-size:9px}
+.loan-card-heading h3{margin:0;color:#203b37;font:600 15px/1.35 Georgia,serif}
+.loan-card-badge{padding:5px 7px;border-radius:4px;background:#fff2eb;color:#c66a3e;font-size:8px;white-space:nowrap}
+.loan-card-amounts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px;padding:14px 12px;border-radius:6px;background:#f4f8f5}
+.loan-card-amounts div{display:grid;gap:7px}
+.loan-card-amounts div+div{padding-left:12px;border-left:1px solid #dfe9e3}
+.loan-card-amounts small{color:#7d8c86;font-size:9px}
+.loan-card-amounts strong{color:#1d5147;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.loan-card-meta{display:flex;justify-content:space-between;gap:10px;padding:12px 1px;border-bottom:1px solid #edf1ef}
+.loan-card-meta span{color:#899690;font-size:9px}
+.loan-card-meta b{color:#425b53;font-size:10px}
+.loan-card-note{min-height:34px;margin:11px 0;color:#89958f;font-size:9px;line-height:1.7}
+.loan-card-cta{width:100%;margin-top:auto;padding:13px;border:0;border-radius:5px;background:#e87945;color:#fff;font-size:11px;font-weight:800;letter-spacing:.6px;transition:background .2s}
+.loan-card-cta:hover:not(:disabled){background:#ce6334}
+.loan-card-cta span{margin-left:8px;font-size:15px}
+.loan-card-cta:disabled{background:#e8eeeb;color:#87938e;cursor:not-allowed}
+.loan-card-disclaimer{margin-top:9px;color:#a0aaa5;font-size:8px;line-height:1.5;text-align:center}
+.finance-disclosure{margin-top:22px;border-color:#e3ebe6;background:#fff;color:#788780}
+.admin-image-preview{width:100px;height:80px;object-fit:contain;border:1px solid #e1e8e4;border-radius:6px;background:#fff}
+.admin-product-form input[type=file]{padding:8px;background:#fff}
+@media(max-width:900px){.loan-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.finance-container{width:calc(100% - 30px)}.loan-intro{padding:32px 0 27px}.loan-intro-inner{align-items:flex-start}.loan-intro h1{font-size:36px}.loan-intro p{font-size:11px}.loan-intro-side{gap:7px;padding:10px}.loan-intro-side b{font-size:27px}.loan-list-section{padding:28px 0 45px}.loan-list-heading h2{font-size:25px}.loan-filter-tabs{margin:16px 0}.loan-card-grid{grid-template-columns:1fr;gap:11px}.loan-card{padding:15px}.loan-card-note{min-height:0}.finance-footer-main{align-items:flex-start;flex-direction:column}.admin-form-grid .admin-wide{grid-column:auto}}
+@media(max-width:420px){.loan-intro-inner{display:block}.loan-intro-side{display:inline-flex;margin-top:18px}.finance-nav-cta{font-size:8px;padding:10px}.finance-brand b{font-size:10px}}
