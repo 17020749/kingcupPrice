@@ -248,3 +248,25 @@
   .loan-card{min-height:0;border-radius:16px 6px 16px 6px}
   .loan-card:after{right:-55px;top:25px}
 }
+
+
+/* Dynamic category management */
+.admin-manager-section{padding:16px 0 20px;border-bottom:1px solid #eee7f1}
+.admin-products-manager{padding-top:20px}
+.admin-category-list{display:grid;margin-top:10px}
+.admin-category-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0eaf2}
+.admin-category-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #eadff0;border-radius:13px 6px 13px 6px;background:linear-gradient(145deg,#f8f0fa,#fff4f0);font-size:19px}
+.admin-empty-note{margin-top:12px;padding:18px;border:1px dashed #d9c9e0;border-radius:10px 4px 10px 4px;background:#fcf9fd;color:#897c91;font-size:10px;line-height:1.7}
+.admin-category-row .admin-product-info small{font-size:8px;letter-spacing:.2px}
+.admin-manager-section .admin-toolbar{margin:0 0 12px;padding-bottom:13px;border-bottom:1px solid #f0eaf2}
+.admin-manager-section .admin-toolbar b{font:600 15px Georgia;color:#342248}
+.admin-manager-section .admin-primary{border-radius:999px;background:linear-gradient(105deg,#4a2d65,#68447c)}
+.admin-manager-section .admin-primary:disabled{opacity:.45;cursor:not-allowed}
+.admin-manager-section .admin-product-form{background:#fcf9fd;border-color:#eadff0}
+@media(max-width:700px){
+  .admin-category-row{align-items:flex-start;flex-wrap:wrap}
+  .admin-category-row .admin-product-info{min-width:calc(100% - 60px)}
+  .admin-category-row .admin-row-actions{width:100%;flex-direction:row;justify-content:flex-end}
+  .admin-manager-section .admin-toolbar{align-items:flex-start}
+  .admin-manager-section .admin-toolbar .admin-primary{white-space:nowrap}
+}
