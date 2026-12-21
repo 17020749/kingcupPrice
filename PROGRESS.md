@@ -51,7 +51,7 @@
 - [x] Tự động migrate catalog cũ từ Public Blob sang Private Blob khi cấu hình store ID mới.
 - [x] Giữ Public Blob Store hiện tại cho ảnh sản phẩm.
 - [ ] Tạo Private Blob Store và cấu hình `BLOB_CATALOG_STORE_ID` trên Vercel Preview/Production.
-- [ ] Cấu hình `VERCEL_BYPASS_TOKEN` trên Vercel Preview/Production và redeploy.
+- [ ] Cấu hình `BYPASS_TOKEN` trên Vercel Preview/Production và redeploy.
 - [ ] Kiểm tra Vercel Preview build, migration catalog, revalidation và các thao tác CRUD thực tế.
 
 ## Lưu ý
