@@ -15,6 +15,9 @@ export interface Product {
   description: string;
   amountInfo: string;
   rateInfo: string;
+  firstLoanAmount: string;
+  maxLoanAmount: string;
+  ageRange: string;
   termInfo: string;
   eligibility: string;
   affiliateUrl: string;
