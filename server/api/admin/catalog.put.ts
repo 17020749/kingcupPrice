@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const catalog = await saveCatalog(body);
-    const revalidation = await revalidateHomePage();
+    const revalidation = await revalidateHomePage(event);
 
     setHeader(event, 'Cache-Control', 'no-store');
     return {
