@@ -74,12 +74,12 @@ async function remove(p:Product) {
 <label>Tên sản phẩm<input v-model="draft.name" required maxlength="140"></label><label>Đơn vị / thương hiệu cung cấp<input v-model="draft.provider" required maxlength="100"></label>
 <label>Danh mục<select v-model="draft.categoryId"><option v-for="c in categoryOptions" :key="c.id" :value="c.id">{{c.label}}</option></select></label><label>Loại sản phẩm<input v-model="draft.productType" maxlength="100"></label>
 <label>Mã nội bộ<input v-model="draft.sku" maxlength="60"></label><label>Nhãn nổi bật<input v-model="draft.badge" maxlength="40" placeholder="Ví dụ: Được quan tâm"></label>
-<label class="admin-wide">Mô tả ngắn<textarea v-model="draft.description" rows="2" maxlength="500"/></label>
+<label class="admin-wide">Mô tả ngắn<textarea v-model="draft.description" rows="2" maxlength="500"></textarea></label>
 <label>Hạn mức / giá trị<input v-model="draft.amountInfo" placeholder="Chỉ nhập khi đã xác minh"></label><label>Lãi suất / chi phí<input v-model="draft.rateInfo" placeholder="Ghi rõ nguồn và điều kiện"></label>
 <label>Kỳ hạn / điều khoản<input v-model="draft.termInfo"></label><label>Điều kiện cơ bản<input v-model="draft.eligibility"></label>
 <label class="admin-wide">Liên kết affiliate<input v-model="draft.affiliateUrl" type="url" required placeholder="https://..."></label>
 <label class="admin-wide">Website chính thức<input v-model="draft.officialUrl" type="url" placeholder="https://..."></label><label class="admin-wide">URL logo<input v-model="draft.logoUrl" type="url" placeholder="https://..."></label>
-<label>Ưu điểm (mỗi dòng một ý)<textarea v-model="draft.pros" rows="3"/></label><label>Điểm cần lưu ý (mỗi dòng một ý)<textarea v-model="draft.cons" rows="3"/></label>
+<label>Ưu điểm (mỗi dòng một ý)<textarea v-model="draft.pros" rows="3"></textarea></label><label>Điểm cần lưu ý (mỗi dòng một ý)<textarea v-model="draft.cons" rows="3"></textarea></label>
 <label class="admin-check"><input v-model="draft.featured" type="checkbox"> Sản phẩm nổi bật</label><label class="admin-check"><input v-model="draft.isActive" type="checkbox"> Đang hiển thị</label>
 </div>
 <div class="admin-form-actions"><button type="button" class="admin-secondary" @click="reset">Hủy</button><button class="admin-primary" :disabled="saving">{{saving?'Đang lưu...':'Lưu sản phẩm'}}</button></div>
