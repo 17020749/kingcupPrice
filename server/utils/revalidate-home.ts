@@ -1,33 +1,34 @@
-/**
- * Revalidate the homepage cache for the deployment currently handling the
- * admin write. Vercel scopes x-prerender-revalidate to this deployment.
- */
-export async function revalidateHomePage(): Promise<{ revalidated: boolean }> {
-  const bypassToken = process.env.BYPASS_TOKEN?.trim();
-  const deploymentHost = process.env.VERCEL_URL?.trim();
+import { getRequestHeader, getRequestURL, type H3Event } from 'h3';
 
-  if (!bypassToken || !deploymentHost) {
-    console.warn('[isr] BYPASS_TOKEN or VERCEL_URL is missing; homepage cache was not revalidated.');
+/**
+ * Revalidate the homepage on the same hostname that received the admin write.
+ * This keeps Preview branch aliases and Production custom domains in the
+ * correct Vercel ISR cache scope, and forwards cookies for Deployment Protection.
+ */
+export async function revalidateHomePage(event: H3Event): Promise<{ revalidated: boolean }> {
+  const bypassToken = process.env.BYPASS_TOKEN?.trim();
+
+  if (!bypassToken) {
+    console.warn('[isr] BYPASS_TOKEN is missing; homepage cache was not revalidated.');
     return { revalidated: false };
   }
 
-  const hostname = deploymentHost
-    .replace(/^https?:\/\//i, '')
-    .replace(/\/+$/, '');
-
+  const origin = getRequestURL(event).origin;
   const headers = new Headers({
     'x-prerender-revalidate': bypassToken,
   });
 
-  // Optional: allow the self-request to pass Vercel Deployment Protection
-  // when this project has configured an automation bypass secret.
+  const cookie = getRequestHeader(event, 'cookie');
+  if (cookie) headers.set('cookie', cookie);
+
+  // Optional automation bypass for projects using Vercel Deployment Protection.
   const protectionBypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim();
   if (protectionBypass) {
     headers.set('x-vercel-protection-bypass', protectionBypass);
   }
 
   try {
-    const response = await fetch(`https://${hostname}/`, {
+    const response = await fetch(new URL('/', origin), {
       method: 'HEAD',
       headers,
       cache: 'no-store',
