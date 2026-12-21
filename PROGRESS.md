@@ -5,7 +5,7 @@
 - Nuxt 4 + Vue 3 + TypeScript.
 - Một route giao diện công khai: trang chủ `/`.
 - GitHub quản lý mã nguồn; Vercel tự động deploy khi có commit.
-- Vercel Blob lưu JSON sản phẩm và ảnh công khai.
+- Vercel Blob lưu catalog riêng tư và ảnh Public Blob.
 - Quản trị dữ liệu bằng hộp thoại trên trang chủ, không thêm trang quản trị riêng.
 
 ## Milestones
