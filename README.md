@@ -64,10 +64,10 @@ Dùng một giá trị ngẫu nhiên riêng cho từng secret. Sau khi thêm ho�
 
 ### Cache trang chủ
 
-- Trang `/` dùng Vercel ISR với thời gian cache 86.400 giây (24 giờ).
+- Trang `/` dùng Vercel ISR với thời gian cache 604.800 giây (7 ngày).
 - Khi Admin thêm, sửa hoặc xóa sản phẩm, server ghi catalog trước rồi gửi yêu cầu `x-prerender-revalidate` đến chính hostname mà Admin đang truy cập (branch alias trên Preview hoặc domain Production), kèm cookie để vượt qua Deployment Protection nếu cần.
 - Nếu yêu cầu revalidate thành công, Vercel tạo lại cache trang chủ; nếu thất bại, Admin vẫn báo rõ dữ liệu đã lưu nhưng cần kiểm tra cấu hình revalidation.
-- Khi ISR hết hạn theo thời gian, request tiếp theo kích hoạt tái tạo nền theo cơ chế stale-while-revalidate.
+- Khi ISR hết hạn sau 7 ngày, request tiếp theo kích hoạt tái tạo nền theo cơ chế stale-while-revalidate. Các thao tác Admin thêm/sửa/xóa vẫn chủ động revalidate, không cần chờ đủ 7 ngày.
 
 Private Blob Store được đọc với `useCache: false` trong lúc render/revalidate để bảo đảm dữ liệu mới nhất sau khi ghi. Việc bypass Blob CDN chỉ xảy ra khi cần tạo trang mới; khách truy cập thông thường nhận trang đã cache từ Vercel ISR.
 

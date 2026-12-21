@@ -6,8 +6,8 @@ export default defineNuxtConfig({
     adminSessionSecret: '',
   },
   routeRules: {
-    // Cache the product homepage for 24 hours; admin writes trigger on-demand revalidation.
-    '/': { isr: 86_400 },
+    // Cache the product homepage for 7 days; admin writes trigger on-demand revalidation.
+    '/': { isr: 604_800 },
   },
   nitro: {
     vercel: {
