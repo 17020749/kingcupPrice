@@ -2,6 +2,7 @@ export interface ProductCategory {
   id: string;
   label: string;
   description?: string;
+  icon?: string;
 }
 
 export interface Product {
@@ -32,6 +33,7 @@ export interface Product {
 }
 
 export interface CatalogData {
+  schemaVersion: 2;
   categories: ProductCategory[];
   products: Product[];
   updatedAt: string;
