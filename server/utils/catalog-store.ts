@@ -38,6 +38,11 @@ export function normaliseCatalog(input:unknown):CatalogData {
   if(!input||typeof input!=='object')throw new Error('Dữ liệu danh mục không hợp lệ.');
   const source=input as {categories?:unknown;products?:unknown};
   if(!Array.isArray(source.products)||source.products.length>500)throw new Error('Danh sách sản phẩm không hợp lệ hoặc vượt quá 500 sản phẩm.');
+  // Old Kingcup Price catalog entries were physical goods with prices and quantities.
+  // Do not reinterpret that legacy inventory as financial affiliate products.
+  if(source.products.some((item:any)=>item && typeof item==='object' && !('provider' in item))) {
+    return makeDefaultCatalog();
+  }
   const rawCats=Array.isArray(source.categories)?source.categories:fallbackCatalog.categories;
   const safeCategories:ProductCategory[]=rawCats.slice(0,40).filter((x:any)=>x&&typeof x.id==='string'&&typeof x.label==='string').map((x:any)=>({id:x.id.trim().slice(0,40),label:x.label.trim().slice(0,80),...(typeof x.description==='string'?{description:x.description.trim().slice(0,200)}:{})})).filter(x=>x.id&&x.label);
   const categoryMap=new Map(safeCategories.map(c=>[c.id,c.label]));
@@ -51,7 +56,6 @@ export function normaliseCatalog(input:unknown):CatalogData {
     ids.add(id);skus.add(sku.toLowerCase());
     const url=(v:unknown)=>{if(typeof v!=='string'||!v.trim())return undefined;try{const u=new URL(v);return u.protocol==='https:'?u.toString().slice(0,2000):undefined;}catch{return undefined;}};
     const affiliateUrl=url(raw.affiliateUrl);
-    if(raw.isActive===true&&!affiliateUrl)throw new Error('Sản phẩm đang hiển thị phải có liên kết affiliate HTTPS hợp lệ.');
     return {
       id,sku,name,categoryId,category:categoryMap.get(categoryId)!,provider,
       productType:String(raw.productType??'').trim().slice(0,100),
