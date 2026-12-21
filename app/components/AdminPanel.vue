@@ -5,9 +5,9 @@ import type { CatalogData, Product, ProductCategory } from '~/types/product';
 const props = defineProps<{ open: boolean; products: Product[]; categories: ProductCategory[] }>();
 const emit = defineEmits<{ close: []; saved: [catalog: CatalogData] }>();
 const authenticated = ref(false), configured = ref(false), loading = ref(false), saving = ref(false);
-const password = ref(''), error = ref(''), notice = ref(''), editingId = ref<string | null>(null), showForm = ref(false);
+const password = ref(''), error = ref(''), notice = ref(''), editingId = ref<string | null>(null), showForm = ref(false), uploading = ref(false);
 const categoryOptions = computed(() => props.categories.filter(c => c.id !== 'all'));
-const blank = () => ({ id: '', sku: '', name: '', categoryId: categoryOptions.value[0]?.id ?? 'loans', provider: '', productType: '', description: '', amountInfo: '', rateInfo: '', termInfo: '', eligibility: '', affiliateUrl: '', officialUrl: '', logoUrl: '', badge: '', pros: '', cons: '', featured: false, isActive: true });
+const blank = () => ({ id: '', sku: '', name: '', categoryId: categoryOptions.value[0]?.id ?? 'loans', provider: '', productType: '', description: '', amountInfo: '', rateInfo: '', firstLoanAmount: '', maxLoanAmount: '', ageRange: '', termInfo: '', eligibility: '', affiliateUrl: '', officialUrl: '', logoUrl: '', badge: '', pros: '', cons: '', featured: false, isActive: true });
 const draft = reactive(blank());
 const editLabel = computed(() => editingId.value ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm tài chính');
 function reset() { Object.assign(draft, blank()); editingId.value = null; showForm.value = false; }
@@ -25,9 +25,26 @@ async function login() {
   finally { loading.value=false; }
 }
 async function logout() { await $fetch('/api/admin/logout',{method:'POST'}).catch(()=>{}); authenticated.value=false; reset(); }
+async function uploadLogo(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+  if (!allowed.includes(file.type)) { error.value = 'Chỉ hỗ trợ JPG, PNG, WebP hoặc AVIF.'; input.value = ''; return; }
+  if (file.size > 4 * 1024 * 1024) { error.value = 'Ảnh tối đa 4 MB.'; input.value = ''; return; }
+  uploading.value = true; error.value = '';
+  try {
+    const body = new FormData(); body.append('file', file);
+    const result = await $fetch<{url:string}>('/api/admin/upload', { method: 'POST', body });
+    draft.logoUrl = result.url;
+    notice.value = 'Đã tải ảnh lên Vercel Blob.';
+  } catch (e:any) {
+    error.value = e?.data?.statusMessage || 'Không thể tải ảnh lên.';
+  } finally { uploading.value = false; input.value = ''; }
+}
 function create() { reset(); draft.id=crypto.randomUUID(); showForm.value=true; }
 function edit(p:Product) {
-  Object.assign(draft,{id:p.id,sku:p.sku,name:p.name,categoryId:p.categoryId,provider:p.provider,productType:p.productType,description:p.description,amountInfo:p.amountInfo,rateInfo:p.rateInfo,termInfo:p.termInfo,eligibility:p.eligibility,affiliateUrl:p.affiliateUrl,officialUrl:p.officialUrl||'',logoUrl:p.logoUrl||'',badge:p.badge||'',pros:p.pros.join('\n'),cons:p.cons.join('\n'),featured:p.featured,isActive:p.isActive});
+  Object.assign(draft,{id:p.id,sku:p.sku,name:p.name,categoryId:p.categoryId,provider:p.provider,productType:p.productType,description:p.description,amountInfo:p.amountInfo,rateInfo:p.rateInfo,firstLoanAmount:p.firstLoanAmount||'',maxLoanAmount:p.maxLoanAmount||'',ageRange:p.ageRange||'',termInfo:p.termInfo,eligibility:p.eligibility,affiliateUrl:p.affiliateUrl,officialUrl:p.officialUrl||'',logoUrl:p.logoUrl||'',badge:p.badge||'',pros:p.pros.join('\n'),cons:p.cons.join('\n'),featured:p.featured,isActive:p.isActive});
   editingId.value=p.id; showForm.value=true; error.value=''; notice.value='';
 }
 async function persist(next:Product[]) {
@@ -75,10 +92,16 @@ async function remove(p:Product) {
 <label>Danh mục<select v-model="draft.categoryId"><option v-for="c in categoryOptions" :key="c.id" :value="c.id">{{c.label}}</option></select></label><label>Loại sản phẩm<input v-model="draft.productType" maxlength="100"></label>
 <label>Mã nội bộ<input v-model="draft.sku" maxlength="60"></label><label>Nhãn nổi bật<input v-model="draft.badge" maxlength="40" placeholder="Ví dụ: Được quan tâm"></label>
 <label class="admin-wide">Mô tả ngắn<textarea v-model="draft.description" rows="2" maxlength="500"></textarea></label>
-<label>Hạn mức / giá trị<input v-model="draft.amountInfo" placeholder="Chỉ nhập khi đã xác minh"></label><label>Lãi suất / chi phí<input v-model="draft.rateInfo" placeholder="Ghi rõ nguồn và điều kiện"></label>
+<label>Khoản vay đầu tiên<input v-model="draft.firstLoanAmount" placeholder="Ví dụ: 1.000.000đ"></label><label>Khoản vay tối đa<input v-model="draft.maxLoanAmount" placeholder="Ví dụ: 20.000.000đ"></label>
+<label>Độ tuổi áp dụng<input v-model="draft.ageRange" placeholder="Ví dụ: 18–60 tuổi"></label><label>Lãi suất / chi phí<input v-model="draft.rateInfo" placeholder="Ghi rõ nguồn và điều kiện"></label>
 <label>Kỳ hạn / điều khoản<input v-model="draft.termInfo"></label><label>Điều kiện cơ bản<input v-model="draft.eligibility"></label>
 <label class="admin-wide">Liên kết affiliate<input v-model="draft.affiliateUrl" type="url" required placeholder="https://..."></label>
-<label class="admin-wide">Website chính thức<input v-model="draft.officialUrl" type="url" placeholder="https://..."></label><label class="admin-wide">URL logo<input v-model="draft.logoUrl" type="url" placeholder="https://..."></label>
+<label class="admin-wide">Website chính thức<input v-model="draft.officialUrl" type="url" placeholder="https://..."></label><label class="admin-wide">Ảnh / logo sản phẩm
+<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" :disabled="uploading" @change="uploadLogo">
+<small>{{ uploading ? 'Đang tải ảnh lên Vercel Blob...' : 'JPG, PNG, WebP hoặc AVIF · tối đa 4 MB' }}</small>
+<img v-if="draft.logoUrl" :src="draft.logoUrl" alt="Ảnh xem trước" class="admin-image-preview">
+<input v-model="draft.logoUrl" type="url" placeholder="Hoặc dán URL ảnh đã có">
+</label>
 <label>Ưu điểm (mỗi dòng một ý)<textarea v-model="draft.pros" rows="3"></textarea></label><label>Điểm cần lưu ý (mỗi dòng một ý)<textarea v-model="draft.cons" rows="3"></textarea></label>
 <label class="admin-check"><input v-model="draft.featured" type="checkbox"> Sản phẩm nổi bật</label><label class="admin-check"><input v-model="draft.isActive" type="checkbox"> Đang hiển thị</label>
 </div>
