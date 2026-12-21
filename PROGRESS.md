@@ -5,7 +5,7 @@
 - Nuxt 4 + Vue 3 + TypeScript.
 - Một route giao diện công khai: trang chủ `/`.
 - GitHub quản lý mã nguồn; Vercel tự động deploy khi có commit.
-- Vercel Blob lưu JSON sản phẩm và ảnh công khai.
+- Vercel Blob lưu catalog riêng tư và ảnh Public Blob.
 - Quản trị dữ liệu bằng hộp thoại trên trang chủ, không thêm trang quản trị riêng.
 
 ## Milestones
@@ -40,6 +40,19 @@
 - [ ] Kiểm tra runtime: đọc catalog, đăng nhập, upload ảnh, thêm/sửa/xóa sản phẩm trên Preview sau khi cấu hình biến môi trường.
 - [ ] Sau khi xác nhận upload/ghi Blob bằng OIDC, xem xét thu hồi read-write token cũ nếu token không được dùng ngoài Vercel.
 - [ ] Kiểm thử build và CRUD trên Vercel Preview sau khi merge.
+
+### 2026-12-21 — Daily ISR and on-demand cache invalidation
+
+- [x] Bật Vercel ISR cho trang chủ với TTL 24 giờ.
+- [x] Thêm cấu hình bypass token cho yêu cầu on-demand revalidation.
+- [x] Sau khi Admin thêm/sửa/xóa catalog, yêu cầu revalidate đúng deployment hiện tại.
+- [x] Bỏ cache RAM theo Function instance để tránh giữ dữ liệu cũ trong lần tạo lại trang.
+- [x] Đổi catalog sang Private Blob Store tùy chọn, đọc bằng `useCache: false` để bảo đảm nhất quán.
+- [x] Tự động migrate catalog cũ từ Public Blob sang Private Blob khi cấu hình store ID mới.
+- [x] Giữ Public Blob Store hiện tại cho ảnh sản phẩm.
+- [ ] Tạo Private Blob Store và cấu hình `BLOB_CATALOG_STORE_ID` trên Vercel Preview/Production.
+- [ ] Cấu hình `BYPASS_TOKEN` trên Vercel Preview/Production và redeploy.
+- [ ] Kiểm tra Vercel Preview build, migration catalog, revalidation và các thao tác CRUD thực tế.
 
 ## Lưu ý
 

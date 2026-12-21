@@ -228,14 +228,16 @@ async function saveProduct() {
       ? props.products.map((item) => item.id === editingId.value ? product : item)
       : [...props.products, product];
 
-    const result = await $fetch<{ success: boolean; catalog: CatalogData }>('/api/admin/catalog', {
+    const result = await $fetch<{ success: boolean; catalog: CatalogData; revalidated: boolean }>('/api/admin/catalog', {
       method: 'PUT',
       body: { categories: props.categories, products: nextProducts },
     });
 
     emit('saved', result.catalog);
     resetDraft();
-    notice.value = 'Đã lưu dữ liệu sản phẩm lên Vercel Blob.';
+    notice.value = result.revalidated
+      ? 'Đã lưu sản phẩm và làm mới cache trang chủ.'
+      : 'Đã lưu sản phẩm, nhưng chưa làm mới được cache trang chủ. Hãy kiểm tra BYPASS_TOKEN trên Vercel.';
   } catch (cause: any) {
     error.value = cause?.data?.statusMessage || cause?.data?.message || cause?.message || 'Không thể lưu. Vui lòng thử lại.';
   } finally {
@@ -250,7 +252,7 @@ async function deleteProduct(product: Product) {
   notice.value = '';
   saving.value = true;
   try {
-    const result = await $fetch<{ success: boolean; catalog: CatalogData }>('/api/admin/catalog', {
+    const result = await $fetch<{ success: boolean; catalog: CatalogData; revalidated: boolean }>('/api/admin/catalog', {
       method: 'PUT',
       body: {
         categories: props.categories,
@@ -259,7 +261,9 @@ async function deleteProduct(product: Product) {
     });
     emit('saved', result.catalog);
     if (editingId.value === product.id) resetDraft();
-    notice.value = 'Đã xóa sản phẩm. Ảnh cũ vẫn còn trong Blob để tránh xóa nhầm ảnh đang dùng.';
+    notice.value = result.revalidated
+      ? 'Đã xóa sản phẩm và làm mới cache trang chủ. Ảnh cũ vẫn còn trong Blob.'
+      : 'Đã xóa sản phẩm nhưng chưa làm mới được cache trang chủ. Hãy kiểm tra BYPASS_TOKEN trên Vercel.';
   } catch (cause: any) {
     error.value = cause?.data?.statusMessage || cause?.data?.message || 'Không thể xóa sản phẩm.';
   } finally {
