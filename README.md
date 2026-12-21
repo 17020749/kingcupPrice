@@ -49,7 +49,7 @@ Khi `BLOB_CATALOG_STORE_ID` được cấu hình, lần đọc catalog đầu ti
 Trong Vercel Project → Settings → Environment Variables, tạo các biến sau cho **Preview và Production**:
 
 - `BLOB_CATALOG_STORE_ID`: Store ID của Private Blob Store mới.
-- `VERCEL_BYPASS_TOKEN`: secret để xác thực yêu cầu làm mới ISR.
+- `BYPASS_TOKEN`: secret để xác thực yêu cầu làm mới ISR.
 - `NUXT_ADMIN_PASSWORD`: mật khẩu quản trị mạnh và duy nhất.
 - `NUXT_ADMIN_SESSION_SECRET`: chuỗi ngẫu nhiên tối thiểu 32 ký tự.
 
