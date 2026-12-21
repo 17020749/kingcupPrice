@@ -124,7 +124,9 @@ export async function getCatalog(): Promise<CatalogData> {
 }
 
 export async function saveCatalog(input: unknown): Promise<CatalogData> {
-  const next = normaliseCatalog(input), storeId = getPrivateCatalogStoreId();
+  // The admin API sends only editable fields; stamp the current schema on every save.
+  const payload = input && typeof input === 'object' ? { ...(input as Record<string, unknown>), schemaVersion: 2 } : input;
+  const next = normaliseCatalog(payload), storeId = getPrivateCatalogStoreId();
   try {
     const current = storeId ? await head(CATALOG_PATH, { storeId }) : await head(CATALOG_PATH);
     await writeCatalogToBlob(next, current.etag);
