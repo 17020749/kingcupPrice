@@ -235,7 +235,7 @@ async function saveProduct() {
 
     emit('saved', result.catalog);
     resetDraft();
-    notice.value = result.revalidated\n      ? 'Đã lưu sản phẩm và làm mới cache trang chủ.'\n      : 'Đã lưu sản phẩm, nhưng chưa làm mới được cache trang chủ. Hãy kiểm tra VERCEL_BYPASS_TOKEN trên Vercel.';
+    notice.value = result.revalidated\n      ? 'Đã lưu sản phẩm và làm mới cache trang chủ.'\n      : 'Đã lưu sản phẩm, nhưng chưa làm mới được cache trang chủ. Hãy kiểm tra BYPASS_TOKEN trên Vercel.';
   } catch (cause: any) {
     error.value = cause?.data?.statusMessage || cause?.data?.message || cause?.message || 'Không thể lưu. Vui lòng thử lại.';
   } finally {
@@ -259,7 +259,7 @@ async function deleteProduct(product: Product) {
     });
     emit('saved', result.catalog);
     if (editingId.value === product.id) resetDraft();
-    notice.value = result.revalidated\n      ? 'Đã xóa sản phẩm và làm mới cache trang chủ. Ảnh cũ vẫn còn trong Blob.'\n      : 'Đã xóa sản phẩm nhưng chưa làm mới được cache trang chủ. Hãy kiểm tra VERCEL_BYPASS_TOKEN trên Vercel.';
+    notice.value = result.revalidated\n      ? 'Đã xóa sản phẩm và làm mới cache trang chủ. Ảnh cũ vẫn còn trong Blob.'\n      : 'Đã xóa sản phẩm nhưng chưa làm mới được cache trang chủ. Hãy kiểm tra BYPASS_TOKEN trên Vercel.';
   } catch (cause: any) {
     error.value = cause?.data?.statusMessage || cause?.data?.message || 'Không thể xóa sản phẩm.';
   } finally {
