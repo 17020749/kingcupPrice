@@ -1,199 +1,95 @@
 import { get, head, put } from '@vercel/blob';
-import { categories, sampleProducts } from '../../app/data/products';
-import type { CatalogData, Product, ProductCategory, ProductVisual } from '../../app/types/product';
+import { fallbackCatalog } from '../../app/data/products';
+import type { CatalogData, Product, ProductCategory } from '../../app/types/product';
 
 const CATALOG_PATH = 'data/catalog.json';
-const VALID_VISUALS: ProductVisual[] = ['box', 'tape', 'film', 'pouch', 'bubble', 'bag'];
-
 type PublicBlobOptions = { access: 'public' };
 type PrivateBlobOptions = { access: 'private'; storeId: string; useCache?: false };
 type CatalogBlobOptions = PublicBlobOptions | PrivateBlobOptions;
 
-function getPrivateCatalogStoreId(): string | null {
-  return process.env.BLOB_CATALOG_STORE_ID?.trim() || null;
-}
-
+function getPrivateCatalogStoreId(): string | null { return process.env.BLOB_CATALOG_STORE_ID?.trim() || null; }
 function getCatalogBlobOptions(): CatalogBlobOptions {
-  const storeId = getPrivateCatalogStoreId();
-  return storeId
-    ? { access: 'private', storeId, useCache: false }
-    : { access: 'public' };
+  const storeId=getPrivateCatalogStoreId();
+  return storeId?{access:'private',storeId,useCache:false}:{access:'public'};
 }
-
-function makeDefaultCatalog(): CatalogData {
-  return {
-    categories: categories as ProductCategory[],
-    products: sampleProducts.map((product) => ({ ...product })),
-    updatedAt: new Date().toISOString(),
-  };
+function makeDefaultCatalog():CatalogData {
+  return {categories:fallbackCatalog.categories.map(c=>({...c})),products:fallbackCatalog.products.map(p=>({...p})),updatedAt:new Date().toISOString()};
 }
-
-function isBlobNotFound(error: any): boolean {
-  return error?.name === 'BlobNotFoundError' || error?.statusCode === 404;
-}
-
-async function readCatalogFromBlob(options: CatalogBlobOptions): Promise<CatalogData | null> {
+function isBlobNotFound(error:any):boolean { return error?.name==='BlobNotFoundError'||error?.statusCode===404; }
+async function readCatalogFromBlob(options:CatalogBlobOptions):Promise<CatalogData|null> {
   try {
-    const result = await get(CATALOG_PATH, options);
-    if (!result || result.statusCode !== 200 || !result.stream) return null;
-
-    const input = await new Response(result.stream).json();
-    return normaliseCatalog(input);
-  } catch (error) {
-    if (isBlobNotFound(error)) return null;
-    throw error;
-  }
+    const result=await get(CATALOG_PATH,options);
+    if(!result||result.statusCode!==200||!result.stream)return null;
+    return normaliseCatalog(await new Response(result.stream).json());
+  } catch(error) { if(isBlobNotFound(error))return null; throw error; }
 }
-
-async function writeCatalogToBlob(catalog: CatalogData, etag?: string): Promise<void> {
-  const options = getCatalogBlobOptions();
-  await put(CATALOG_PATH, JSON.stringify(catalog), {
-    access: options.access,
-    ...(options.access === 'private' ? { storeId: options.storeId } : {}),
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json; charset=utf-8',
-    cacheControlMaxAge: 60,
-    ...(etag ? { ifMatch: etag } : {}),
+async function writeCatalogToBlob(catalog:CatalogData,etag?:string):Promise<void> {
+  const options=getCatalogBlobOptions();
+  await put(CATALOG_PATH,JSON.stringify(catalog),{
+    access:options.access,...(options.access==='private'?{storeId:options.storeId}:{}),
+    addRandomSuffix:false,allowOverwrite:true,contentType:'application/json; charset=utf-8',
+    cacheControlMaxAge:60,...(etag?{ifMatch:etag}:{})
   });
 }
-
-export function normaliseCatalog(input: unknown): CatalogData {
-  if (!input || typeof input !== 'object') {
-    throw new Error('Dữ liệu danh mục không hợp lệ.');
-  }
-
-  const source = input as { categories?: unknown; products?: unknown };
-  if (!Array.isArray(source.products) || source.products.length > 500) {
-    throw new Error('Danh sách sản phẩm không hợp lệ hoặc vượt quá 500 sản phẩm.');
-  }
-
-  const rawCategories = Array.isArray(source.categories) ? source.categories : categories;
-  const safeCategories: ProductCategory[] = rawCategories
-    .slice(0, 40)
-    .filter((item: any) => item && typeof item.id === 'string' && typeof item.label === 'string')
-    .map((item: any) => ({
-      id: item.id.trim().slice(0, 40),
-      label: item.label.trim().slice(0, 60),
-    }))
-    .filter((item: ProductCategory) => item.id && item.label);
-
-  const categoryIds = new Set(safeCategories.map((item) => item.id));
-  if (!safeCategories.length || categoryIds.size !== safeCategories.length) {
-    throw new Error('Danh mục bị trống hoặc có ID trùng lặp.');
-  }
-
-  const categoryMap = new Map(safeCategories.map((item) => [item.id, item.label]));
-  const productIds = new Set<string>();
-  const productSkus = new Set<string>();
-
-  const safeProducts: Product[] = source.products.map((item: any) => {
-    if (!item || typeof item !== 'object') throw new Error('Một sản phẩm có dữ liệu không hợp lệ.');
-
-    const id = String(item.id ?? '').trim().slice(0, 80);
-    const name = String(item.name ?? '').trim().slice(0, 140);
-    const sku = String(item.sku ?? '').trim().slice(0, 60);
-    const categoryId = String(item.categoryId ?? '').trim().slice(0, 40);
-
-    if (!id || !name || !sku) throw new Error('Mỗi sản phẩm cần có ID, tên và SKU.');
-    if (productIds.has(id)) throw new Error('ID sản phẩm bị trùng: ' + id);
-    if (productSkus.has(sku.toLowerCase())) throw new Error('SKU sản phẩm bị trùng: ' + sku);
-    if (!categoryMap.has(categoryId)) throw new Error('Danh mục không tồn tại cho sản phẩm ' + name);
-
-    productIds.add(id);
-    productSkus.add(sku.toLowerCase());
-
-    const price = Number(item.priceFrom);
-    const minimum = Number(item.minOrder);
-    const imageUrl = typeof item.imageUrl === 'string'
-      && /^https:\/\/[a-z0-9.-]+\.blob\.vercel-storage\.com\//i.test(item.imageUrl)
-      ? item.imageUrl.slice(0, 2000)
-      : undefined;
-
+function cleanList(value:unknown):string[] {
+  return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string').map(x=>x.trim().slice(0,250)).filter(Boolean).slice(0,12):[];
+}
+export function normaliseCatalog(input:unknown):CatalogData {
+  if(!input||typeof input!=='object')throw new Error('Dữ liệu danh mục không hợp lệ.');
+  const source=input as {categories?:unknown;products?:unknown};
+  if(!Array.isArray(source.products)||source.products.length>500)throw new Error('Danh sách sản phẩm không hợp lệ hoặc vượt quá 500 sản phẩm.');
+  const rawCats=Array.isArray(source.categories)?source.categories:fallbackCatalog.categories;
+  const safeCategories:ProductCategory[]=rawCats.slice(0,40).filter((x:any)=>x&&typeof x.id==='string'&&typeof x.label==='string').map((x:any)=>({id:x.id.trim().slice(0,40),label:x.label.trim().slice(0,80),...(typeof x.description==='string'?{description:x.description.trim().slice(0,200)}:{})})).filter(x=>x.id&&x.label);
+  const categoryMap=new Map(safeCategories.map(c=>[c.id,c.label]));
+  if(!safeCategories.length||categoryMap.size!==safeCategories.length)throw new Error('Danh mục trống hoặc có ID trùng lặp.');
+  const ids=new Set<string>(),skus=new Set<string>();
+  const safeProducts:Product[]=source.products.map((raw:any)=>{
+    if(!raw||typeof raw!=='object')throw new Error('Sản phẩm không hợp lệ.');
+    const id=String(raw.id??'').trim().slice(0,80),name=String(raw.name??'').trim().slice(0,140),provider=String(raw.provider??'').trim().slice(0,100),sku=String(raw.sku??id).trim().slice(0,60),categoryId=String(raw.categoryId??'').trim().slice(0,40);
+    if(!id||!name||!provider||!categoryMap.has(categoryId))throw new Error('Mỗi sản phẩm cần ID, tên, đơn vị cung cấp và danh mục hợp lệ.');
+    if(ids.has(id)||skus.has(sku.toLowerCase()))throw new Error('ID hoặc mã sản phẩm bị trùng.');
+    ids.add(id);skus.add(sku.toLowerCase());
+    const url=(v:unknown)=>{if(typeof v!=='string'||!v.trim())return undefined;try{const u=new URL(v);return u.protocol==='https:'?u.toString().slice(0,2000):undefined;}catch{return undefined;}};
+    const affiliateUrl=url(raw.affiliateUrl);
+    if(raw.isActive===true&&!affiliateUrl)throw new Error('Sản phẩm đang hiển thị phải có liên kết affiliate HTTPS hợp lệ.');
     return {
-      id,
-      sku,
-      name,
-      categoryId,
-      category: categoryMap.get(categoryId) ?? 'Khác',
-      description: String(item.description ?? '').trim().slice(0, 400),
-      priceFrom: Number.isFinite(price) ? Math.max(0, Math.floor(price)) : 0,
-      unit: String(item.unit ?? 'cái').trim().slice(0, 24) || 'cái',
-      minOrder: Number.isFinite(minimum) ? Math.max(1, Math.floor(minimum)) : 1,
-      leadTime: String(item.leadTime ?? 'Liên hệ').trim().slice(0, 50),
-      visual: VALID_VISUALS.includes(item.visual) ? item.visual : 'box',
-      ...(typeof item.badge === 'string' && item.badge.trim()
-        ? { badge: item.badge.trim().slice(0, 40) }
-        : {}),
-      ...(imageUrl ? { imageUrl } : {}),
+      id,sku,name,categoryId,category:categoryMap.get(categoryId)!,provider,
+      productType:String(raw.productType??'').trim().slice(0,100),
+      description:String(raw.description??'').trim().slice(0,500),
+      amountInfo:String(raw.amountInfo??'Thông tin tại đối tác').trim().slice(0,160),
+      rateInfo:String(raw.rateInfo??'Kiểm tra tại đơn vị cung cấp').trim().slice(0,160),
+      termInfo:String(raw.termInfo??'Theo điều khoản đối tác').trim().slice(0,160),
+      eligibility:String(raw.eligibility??'Xem điều kiện tại đối tác').trim().slice(0,250),
+      affiliateUrl:affiliateUrl??'',...(url(raw.officialUrl)?{officialUrl:url(raw.officialUrl)}:{}),...(url(raw.logoUrl)?{logoUrl:url(raw.logoUrl)}:{}),
+      ...(typeof raw.badge==='string'&&raw.badge.trim()?{badge:raw.badge.trim().slice(0,40)}:{}),
+      pros:cleanList(raw.pros),cons:cleanList(raw.cons),featured:raw.featured===true,isActive:raw.isActive===true,
+      updatedAt:typeof raw.updatedAt==='string'?raw.updatedAt:new Date().toISOString()
     };
   });
-
-  return {
-    categories: safeCategories,
-    products: safeProducts,
-    updatedAt: new Date().toISOString(),
-  };
+  return {categories:safeCategories,products:safeProducts,updatedAt:new Date().toISOString()};
 }
-
-export async function getCatalog(): Promise<CatalogData> {
-  const privateStoreId = getPrivateCatalogStoreId();
-
-  if (!privateStoreId) {
-    // Backward-compatible mode until BLOB_CATALOG_STORE_ID is configured.
-    const existing = await readCatalogFromBlob({ access: 'public' });
-    if (existing) return existing;
-
-    const initial = makeDefaultCatalog();
-    await writeCatalogToBlob(initial);
-    return initial;
+export async function getCatalog():Promise<CatalogData> {
+  const privateStoreId=getPrivateCatalogStoreId();
+  if(!privateStoreId) {
+    const existing=await readCatalogFromBlob({access:'public'});
+    if(existing)return existing;
+    const initial=makeDefaultCatalog();await writeCatalogToBlob(initial);return initial;
   }
-
-  const privateOptions: PrivateBlobOptions = {
-    access: 'private',
-    storeId: privateStoreId,
-    useCache: false,
-  };
-
-  const existingPrivate = await readCatalogFromBlob(privateOptions);
-  if (existingPrivate) return existingPrivate;
-
-  // One-time migration: preserve the current catalog in the existing Public Blob
-  // store when the new Private Blob store is empty.
-  const legacyPublic = await readCatalogFromBlob({ access: 'public' });
-  const initial = legacyPublic ?? makeDefaultCatalog();
-  await writeCatalogToBlob(initial);
-
-  console.info(
-    legacyPublic
-      ? '[catalog] Migrated data/catalog.json from the existing Public Blob store to the Private catalog store.'
-      : '[catalog] Initialized data/catalog.json in the Private catalog store.',
-  );
-
+  const privateOptions:PrivateBlobOptions={access:'private',storeId:privateStoreId,useCache:false};
+  const existing=await readCatalogFromBlob(privateOptions);if(existing)return existing;
+  const legacy=await readCatalogFromBlob({access:'public'});const initial=legacy??makeDefaultCatalog();await writeCatalogToBlob(initial);
+  console.info(legacy?'[catalog] Migrated legacy Public Blob catalog.':'[catalog] Initialized private catalog.');
   return initial;
 }
-
-export async function saveCatalog(input: unknown): Promise<CatalogData> {
-  const nextCatalog = normaliseCatalog(input);
-  const privateStoreId = getPrivateCatalogStoreId();
-
+export async function saveCatalog(input:unknown):Promise<CatalogData> {
+  const next=normaliseCatalog(input),storeId=getPrivateCatalogStoreId();
   try {
-    const currentBlob = privateStoreId
-      ? await head(CATALOG_PATH, { storeId: privateStoreId })
-      : await head(CATALOG_PATH);
-    await writeCatalogToBlob(nextCatalog, currentBlob.etag);
-  } catch (error: any) {
-    if (isBlobNotFound(error)) {
-      await writeCatalogToBlob(nextCatalog);
-    } else if (error?.name === 'BlobPreconditionFailedError') {
-      throw createError({
-        statusCode: 409,
-        statusMessage: 'Dữ liệu vừa được thay đổi ở nơi khác. Hãy tải lại trang quản trị rồi thử lại.',
-      });
-    } else {
-      throw error;
-    }
+    const current=storeId?await head(CATALOG_PATH,{storeId}):await head(CATALOG_PATH);
+    await writeCatalogToBlob(next,current.etag);
+  } catch(error:any) {
+    if(isBlobNotFound(error))await writeCatalogToBlob(next);
+    else if(error?.name==='BlobPreconditionFailedError')throw createError({statusCode:409,statusMessage:'Dữ liệu vừa thay đổi ở nơi khác. Hãy tải lại rồi thử lại.'});
+    else throw error;
   }
-
-  return nextCatalog;
+  return next;
 }
