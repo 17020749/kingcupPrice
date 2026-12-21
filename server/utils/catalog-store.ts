@@ -4,26 +4,20 @@ import type { CatalogData, Product, ProductCategory, ProductVisual } from '../..
 
 const CATALOG_PATH = 'data/catalog.json';
 const VALID_VISUALS: ProductVisual[] = ['box', 'tape', 'film', 'pouch', 'bubble', 'bag'];
-const CACHE_TTL_MS = 10_000;
 
-// Module memory is reused by warm serverless instances. It is an optimization only;
-// Blob remains the source of truth because Vercel may create or recycle instances.
-let cachedCatalog: { value: CatalogData; expiresAt: number } | null = null;
-let pendingRead: Promise<CatalogData> | null = null;
+type PublicBlobOptions = { access: 'public' };
+type PrivateBlobOptions = { access: 'private'; storeId: string; useCache?: false };
+type CatalogBlobOptions = PublicBlobOptions | PrivateBlobOptions;
 
-function cloneCatalog(value: CatalogData): CatalogData {
-  return {
-    categories: value.categories.map((item) => ({ ...item })),
-    products: value.products.map((item) => ({ ...item })),
-    updatedAt: value.updatedAt,
-  };
+function getPrivateCatalogStoreId(): string | null {
+  return process.env.BLOB_CATALOG_STORE_ID?.trim() || null;
 }
 
-function setMemoryCache(value: CatalogData) {
-  cachedCatalog = {
-    value: cloneCatalog(value),
-    expiresAt: Date.now() + CACHE_TTL_MS,
-  };
+function getCatalogBlobOptions(): CatalogBlobOptions {
+  const storeId = getPrivateCatalogStoreId();
+  return storeId
+    ? { access: 'private', storeId, useCache: false }
+    : { access: 'public' };
 }
 
 function makeDefaultCatalog(): CatalogData {
@@ -34,14 +28,34 @@ function makeDefaultCatalog(): CatalogData {
   };
 }
 
-async function downloadCatalog(): Promise<CatalogData | null> {
-  // get(pathname) resolves the known object directly; unlike list(), it does not
-  // enumerate the store before reading the catalog.
-  const result = await get(CATALOG_PATH, { access: 'public' });
-  if (!result || result.statusCode !== 200 || !result.stream) return null;
+function isBlobNotFound(error: any): boolean {
+  return error?.name === 'BlobNotFoundError' || error?.statusCode === 404;
+}
 
-  const input = await new Response(result.stream).json();
-  return normaliseCatalog(input);
+async function readCatalogFromBlob(options: CatalogBlobOptions): Promise<CatalogData | null> {
+  try {
+    const result = await get(CATALOG_PATH, options);
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+
+    const input = await new Response(result.stream).json();
+    return normaliseCatalog(input);
+  } catch (error) {
+    if (isBlobNotFound(error)) return null;
+    throw error;
+  }
+}
+
+async function writeCatalogToBlob(catalog: CatalogData, etag?: string): Promise<void> {
+  const options = getCatalogBlobOptions();
+  await put(CATALOG_PATH, JSON.stringify(catalog), {
+    access: options.access,
+    ...(options.access === 'private' ? { storeId: options.storeId } : {}),
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json; charset=utf-8',
+    cacheControlMaxAge: 60,
+    ...(etag ? { ifMatch: etag } : {}),
+  });
 }
 
 export function normaliseCatalog(input: unknown): CatalogData {
@@ -123,64 +137,55 @@ export function normaliseCatalog(input: unknown): CatalogData {
 }
 
 export async function getCatalog(): Promise<CatalogData> {
-  if (cachedCatalog && cachedCatalog.expiresAt > Date.now()) {
-    return cloneCatalog(cachedCatalog.value);
-  }
+  const privateStoreId = getPrivateCatalogStoreId();
 
-  if (pendingRead) return cloneCatalog(await pendingRead);
+  if (!privateStoreId) {
+    // Backward-compatible mode until BLOB_CATALOG_STORE_ID is configured.
+    const existing = await readCatalogFromBlob({ access: 'public' });
+    if (existing) return existing;
 
-  pendingRead = (async () => {
-    const existing = await downloadCatalog();
-    if (existing) {
-      setMemoryCache(existing);
-      return existing;
-    }
-
-    // First-run bootstrap only. Subsequent reads use direct get(pathname).
     const initial = makeDefaultCatalog();
-    await put(CATALOG_PATH, JSON.stringify(initial), {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json; charset=utf-8',
-      cacheControlMaxAge: 60,
-    });
-    setMemoryCache(initial);
+    await writeCatalogToBlob(initial);
     return initial;
-  })();
-
-  try {
-    return cloneCatalog(await pendingRead);
-  } finally {
-    pendingRead = null;
   }
+
+  const privateOptions: PrivateBlobOptions = {
+    access: 'private',
+    storeId: privateStoreId,
+    useCache: false,
+  };
+
+  const existingPrivate = await readCatalogFromBlob(privateOptions);
+  if (existingPrivate) return existingPrivate;
+
+  // One-time migration: preserve the current catalog in the existing Public Blob
+  // store when the new Private Blob store is empty.
+  const legacyPublic = await readCatalogFromBlob({ access: 'public' });
+  const initial = legacyPublic ?? makeDefaultCatalog();
+  await writeCatalogToBlob(initial);
+
+  console.info(
+    legacyPublic
+      ? '[catalog] Migrated data/catalog.json from the existing Public Blob store to the Private catalog store.'
+      : '[catalog] Initialized data/catalog.json in the Private catalog store.',
+  );
+
+  return initial;
 }
 
 export async function saveCatalog(input: unknown): Promise<CatalogData> {
   const nextCatalog = normaliseCatalog(input);
+  const privateStoreId = getPrivateCatalogStoreId();
 
   try {
-    // One metadata request replaces the previous list() operation. Keep the ETag
-    // precondition so concurrent admin writes cannot silently overwrite each other.
-    const currentBlob = await head(CATALOG_PATH);
-    await put(CATALOG_PATH, JSON.stringify(nextCatalog), {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json; charset=utf-8',
-      cacheControlMaxAge: 60,
-      ifMatch: currentBlob.etag,
-    });
+    const currentBlob = await head(
+      CATALOG_PATH,
+      privateStoreId ? { storeId: privateStoreId } : {},
+    );
+    await writeCatalogToBlob(nextCatalog, currentBlob.etag);
   } catch (error: any) {
-    if (error?.name === 'BlobNotFoundError') {
-      // Catalog may not exist yet in a fresh store.
-      await put(CATALOG_PATH, JSON.stringify(nextCatalog), {
-        access: 'public',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: 'application/json; charset=utf-8',
-        cacheControlMaxAge: 60,
-      });
+    if (isBlobNotFound(error)) {
+      await writeCatalogToBlob(nextCatalog);
     } else if (error?.name === 'BlobPreconditionFailedError') {
       throw createError({
         statusCode: 409,
@@ -191,8 +196,5 @@ export async function saveCatalog(input: unknown): Promise<CatalogData> {
     }
   }
 
-  // Update the current warm instance immediately; other instances refresh within
-  // CACHE_TTL_MS and the public API edge cache has a short TTL as well.
-  setMemoryCache(nextCatalog);
-  return cloneCatalog(nextCatalog);
+  return nextCatalog;
 }
