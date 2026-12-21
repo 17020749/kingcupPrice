@@ -13,7 +13,7 @@ export default defineNuxtConfig({
     vercel: {
       config: {
         // Required by Vercel for x-prerender-revalidate requests.
-        bypassToken: process.env.VERCEL_BYPASS_TOKEN,
+        bypassToken: process.env.BYPASS_TOKEN,
       },
     },
   },
