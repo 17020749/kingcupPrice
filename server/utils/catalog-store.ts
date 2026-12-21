@@ -43,12 +43,13 @@ export function normaliseCatalog(input:unknown):CatalogData {
   if(source.products.some((item:any)=>item && typeof item==='object' && !('provider' in item))) {
     return makeDefaultCatalog();
   }
-  const rawCats=Array.isArray(source.categories)?source.categories:fallbackCatalog.categories;
+  // The public catalog is now a loan-only directory; migrate old non-loan categories out.
+  const rawCats=fallbackCatalog.categories;
   const safeCategories:ProductCategory[]=rawCats.slice(0,40).filter((x:any)=>x&&typeof x.id==='string'&&typeof x.label==='string').map((x:any)=>({id:x.id.trim().slice(0,40),label:x.label.trim().slice(0,80),...(typeof x.description==='string'?{description:x.description.trim().slice(0,200)}:{})})).filter(x=>x.id&&x.label);
   const categoryMap=new Map(safeCategories.map(c=>[c.id,c.label]));
   if(!safeCategories.length||categoryMap.size!==safeCategories.length)throw new Error('Danh mục trống hoặc có ID trùng lặp.');
   const ids=new Set<string>(),skus=new Set<string>();
-  const safeProducts:Product[]=source.products.map((raw:any)=>{
+  const safeProducts:Product[]=source.products.filter((raw:any)=>raw && ['loans','secured-loans','vehicle-loans','bank-loans'].includes(String(raw.categoryId))).map((raw:any)=>{
     if(!raw||typeof raw!=='object')throw new Error('Sản phẩm không hợp lệ.');
     const id=String(raw.id??'').trim().slice(0,80),name=String(raw.name??'').trim().slice(0,140),provider=String(raw.provider??'').trim().slice(0,100),sku=String(raw.sku??id).trim().slice(0,60),categoryId=String(raw.categoryId??'').trim().slice(0,40);
     if(!id||!name||!provider||!categoryMap.has(categoryId))throw new Error('Mỗi sản phẩm cần ID, tên, đơn vị cung cấp và danh mục hợp lệ.');
