@@ -14,6 +14,7 @@ export interface Product {
   provider: string;
   productType: string;
   description: string;
+  content?: string;
   amountInfo: string;
   rateInfo: string;
   firstLoanAmount: string;
