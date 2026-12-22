@@ -1,7 +1,11 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-20',
   devtools: { enabled: false },
-  runtimeConfig: { adminPassword: '', adminSessionSecret: '' },
+  runtimeConfig: {
+    adminPassword: '',
+    adminSessionSecret: '',
+    public: { appEnvironment: process.env.VERCEL_ENV || 'development' },
+  },
   routeRules: { '/': { isr: 604_800 } },
   nitro: { vercel: { config: { bypassToken: process.env.BYPASS_TOKEN } } },
   css: ['~/assets/css/main.css'],
