@@ -782,10 +782,22 @@
 .loan-card-brand{min-height:0;margin:0 0 7px}
 .loan-card-heading{min-width:0;flex:1}
 .loan-card-heading h3{
+  position:relative;
+  display:inline-block;
   margin:0;
+  padding-bottom:7px;
   color:#203b37;
   font:700 18px/1.35 Georgia,serif;
   overflow-wrap:anywhere;
+}
+.loan-card-heading h3::after{
+  content:"";
+  display:block;
+  width:34px;
+  height:3px;
+  margin-top:7px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#347F6B,#A9D2C1);
 }
 .loan-card-description{
   margin:0 0 10px;
