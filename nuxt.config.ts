@@ -6,6 +6,12 @@ export default defineNuxtConfig({
     adminSessionSecret: '',
     public: { appEnvironment: process.env.VERCEL_ENV || 'development' },
   },
+  // Keep ISR on the homepage, but serialize async data into the HTML response.
+  // Extracted payload JSON can be served from a separate static cache and become
+  // stale independently from the ISR HTML, causing Vue hydration mismatches.
+  experimental: {
+    payloadExtraction: false,
+  },
   routeRules: { '/': { isr: 604_800 } },
   nitro: { vercel: { config: { bypassToken: process.env.BYPASS_TOKEN } } },
   css: ['~/assets/css/main.css'],
