@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import type { CatalogData, Product, ProductCategory } from '~/types/product';
 
-const props = defineProps<{ open: boolean; products: Product[]; categories: ProductCategory[] }>();
-const emit = defineEmits<{ close: []; saved: [catalog: CatalogData] }>();
+const props = defineProps<{ products: Product[]; categories: ProductCategory[] }>();
+const emit = defineEmits<{ saved: [catalog: CatalogData] }>();
 const authenticated = ref(false), configured = ref(false), loading = ref(false), saving = ref(false);
 const password = ref(''), error = ref(''), notice = ref('');
 const editingId = ref<string | null>(null), showForm = ref(false), uploading = ref(false);
@@ -26,7 +26,7 @@ async function loadSession() {
   catch { error.value = 'Không thể kiểm tra trạng thái đăng nhập.'; }
   finally { loading.value = false; }
 }
-watch(() => props.open, v => { if (v) void loadSession(); else { password.value = ''; error.value = ''; notice.value = ''; } });
+onMounted(() => { void loadSession(); });
 async function login() {
   loading.value = true; error.value = '';
   try { await $fetch('/api/admin/login', { method: 'POST', body: { password: password.value } }); password.value = ''; authenticated.value = true; }
@@ -131,10 +131,8 @@ async function removeProduct(p: Product) {
 </script>
 
 <template>
-<Teleport to="body">
-<div v-if="open" class="admin-backdrop" @click.self="emit('close')">
-<section class="admin-panel" role="dialog" aria-modal="true" aria-label="Quản trị danh mục và sản phẩm">
-<header class="admin-header"><div><small>FINANCE DIRECTORY / ADMIN</small><h2>Quản trị dữ liệu</h2></div><div class="admin-header-actions"><button v-if="authenticated" class="admin-logout" @click="logout">Đăng xuất</button><button class="admin-close" @click="emit('close')">×</button></div></header>
+<section class="admin-panel admin-page-panel" aria-label="Quản trị danh mục và sản phẩm">
+<header class="admin-header"><div><small>FINANCE DIRECTORY / ADMIN</small><h2>Quản trị dữ liệu</h2></div><div class="admin-header-actions"><button v-if="authenticated" class="admin-logout" @click="logout">Đăng xuất</button></div></header>
 <div v-if="loading" class="admin-state">Đang tải...</div>
 <form v-else-if="!authenticated" class="admin-login" @submit.prevent="login"><h3>Đăng nhập quản trị</h3><p>Quản lý danh mục, sản phẩm và liên kết đối tác.</p><input v-model="password" type="password" placeholder="Mật khẩu quản trị" required><p v-if="!configured" class="admin-error">Máy chủ chưa cấu hình thông tin đăng nhập quản trị.</p><p v-if="error" class="admin-error">{{error}}</p><button class="admin-primary" :disabled="!configured">Đăng nhập</button></form>
 <div v-else class="admin-content">
@@ -185,5 +183,5 @@ async function removeProduct(p: Product) {
 </section>
 <p class="admin-footnote">Thông tin sản phẩm phải được kiểm tra trước khi bật hiển thị. Không nhập lãi suất, hạn mức hoặc cam kết duyệt vay nếu chưa có nguồn xác thực.</p>
 </div>
-</section></div></Teleport>
+</section>
 </template>
