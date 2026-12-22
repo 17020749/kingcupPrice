@@ -22,12 +22,14 @@ npm run preview
 
 ## Kiến trúc
 
-- Chỉ có một route giao diện công khai: trang chủ `/`.
+- Trang chủ công khai: `/`.
+- Trang quản trị riêng: `/admin` (đăng nhập bằng mật khẩu server).
 - Tìm kiếm theo tên, SKU, mô tả; lọc danh mục và sắp xếp giá.
 - Danh sách báo giá cho phép thêm sản phẩm, chỉnh số lượng, xóa và sao chép nội dung.
-- Hộp thoại quản trị mở từ cuối trang chủ, không tạo route quản trị riêng.
-- Dữ liệu sản phẩm và danh mục nằm trong `data/catalog.json` trên Vercel Blob.
-- Ảnh sản phẩm nằm trong `images/products/` trên Public Vercel Blob.
+- Trang quản trị `/admin` tách khỏi giao diện công khai; không còn nút quản trị trên trang chủ.
+- Production tiếp tục dùng `data/catalog.json` và `images/products/` để không ảnh hưởng dữ liệu hiện tại.
+- Preview dùng riêng `data/preview/catalog.json` và `images/preview/products/`; local dùng `data/development/catalog.json` và `images/development/products/`.
+- Preview/local khởi tạo bằng dữ liệu demo, hoàn toàn tách khỏi catalog Production.
 - GitHub chỉ lưu mã nguồn; cập nhật sản phẩm/ảnh không tạo commit và không kích hoạt deploy.
 - API ghi dữ liệu trong Nuxt server routes, được bảo vệ bằng mật khẩu quản trị và cookie phiên HMAC.
 
@@ -42,16 +44,27 @@ Cần hai Blob Store được kết nối với cùng Vercel Project:
 - **Public Blob Store hiện tại**: tiếp tục giữ `BLOB_STORE_ID` hiện tại để lưu ảnh sản phẩm trong `images/products/`. Không đổi hoặc xóa store này.
 - **Private Blob Store mới**: tạo một store có Access = Private, kết nối với cùng Project, rồi thêm biến `BLOB_CATALOG_STORE_ID` bằng Store ID của store mới.
 
-Khi `BLOB_CATALOG_STORE_ID` được cấu hình, lần đọc catalog đầu tiên sẽ tự động sao chép `data/catalog.json` từ Public Blob Store cũ sang Private Blob Store mới (nếu file cũ tồn tại). Các ảnh vẫn giữ URL Public Blob hiện tại. Không xóa store cũ trước khi xác nhận migration thành công.
+Khi `BLOB_CATALOG_STORE_ID` được cấu hình trong Production, lần đọc catalog đầu tiên sẽ tự động sao chép `data/catalog.json` từ Public Blob Store cũ sang Private Blob Store Production (nếu file cũ tồn tại). Preview không đọc hoặc sao chép catalog Production. Các ảnh vẫn giữ URL Public Blob hiện tại. Không xóa store cũ trước khi xác nhận migration thành công.
 
 ### Environment Variables
 
-Trong Vercel Project → Settings → Environment Variables, tạo các biến sau cho **Preview và Production**:
+Trong Vercel Project → Settings → Environment Variables, cấu hình riêng theo môi trường:
 
-- `BLOB_CATALOG_STORE_ID`: Store ID của Private Blob Store mới.
+**Production** (giữ đúng các giá trị đang dùng):
+
+- `BLOB_CATALOG_STORE_ID`: Store ID của Private Blob Store Production.
 - `BYPASS_TOKEN`: secret để xác thực yêu cầu làm mới ISR.
 - `NUXT_ADMIN_PASSWORD`: mật khẩu quản trị mạnh và duy nhất.
 - `NUXT_ADMIN_SESSION_SECRET`: chuỗi ngẫu nhiên tối thiểu 32 ký tự.
+
+**Preview** (cấu hình riêng trong tab Preview, không copy mật khẩu Production):
+
+- `BLOB_CATALOG_PREVIEW_STORE_ID`: Store ID Private Blob dành riêng cho Preview (khuyến nghị tạo store riêng). Nếu chưa tạo store riêng, có thể tạm dùng cùng store ID; dữ liệu vẫn được cách ly bằng đường dẫn `data/preview/`.
+- `BYPASS_TOKEN`: secret riêng cho Preview.
+- `NUXT_ADMIN_PASSWORD`: mật khẩu quản trị test riêng.
+- `NUXT_ADMIN_SESSION_SECRET`: secret phiên riêng, tối thiểu 32 ký tự.
+
+**Local development** đọc `.env.development.example` để tạo `.env` hoặc `.env.local`; không commit token thật. Local dùng namespace `development` và có thể đặt `BLOB_CATALOG_DEV_STORE_ID` nếu muốn tách hẳn Blob Store.
 
 Có thể tạo secret bằng:
 
@@ -77,7 +90,7 @@ Bản đầu dùng server upload để dùng OIDC mà không cần token dài h�
 
 ## Khởi tạo dữ liệu
 
-Lần đầu gọi `/api/catalog`, nếu Blob chưa có `data/catalog.json`, server tự tạo file JSON từ dữ liệu mẫu hiện có. Đây là dữ liệu minh họa; cần thay bằng dữ liệu/giá đã được xác nhận trước khi sử dụng chính thức.
+Lần đầu gọi `/api/catalog`, server khởi tạo file theo môi trường: Production dùng catalog trống nếu chưa có dữ liệu; Preview và local dùng bộ dữ liệu giả lập trong `server/data/preview/catalog.ts`. Dữ liệu demo chỉ phục vụ kiểm thử, không phải đề nghị vay thật.
 
 ## Local development
 
@@ -91,3 +104,11 @@ OIDC được Vercel cấp cho Functions đang chạy trên Vercel. Để kiểm
 - Mật khẩu quản trị hiện là một mật khẩu chung do chủ dự án cấu hình, chưa có nhiều tài khoản/role.
 
 Theo dõi công việc trong [PROGRESS.md](./PROGRESS.md).
+
+
+## Môi trường kiểm thử riêng
+
+- Vercel tự đặt `VERCEL_ENV=preview` cho Preview Deployment từ nhánh phát triển. Không tự khai báo hoặc sửa biến hệ thống này.
+- `/admin` là trang quản trị độc lập; dữ liệu và ảnh upload được ghi vào namespace Preview, không ghi đè dữ liệu Production.
+- Sau khi thêm Environment Variables cho Preview trong Vercel, cần redeploy nhánh `dev` để đăng nhập và thao tác Blob.
+- Mẫu biến môi trường: `.env.preview.example` và `.env.development.example`. Đây chỉ là file mẫu, không chứa secret thật.

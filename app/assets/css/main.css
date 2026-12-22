@@ -588,3 +588,42 @@
   .loan-card-amounts strong{font-size:16px}
   .finance-disclosure{font-size:11px}
 }
+
+
+/* Dedicated admin route */
+.admin-page{
+  min-height:100vh;padding:38px 20px 64px;
+  background:linear-gradient(145deg,#F5F9F7 0%,#EAF3EF 100%);color:#24483E;
+}
+.admin-page-shell{width:min(1120px,100%);margin:0 auto}
+.admin-page-heading{
+  display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:center;
+  margin:0 0 24px;padding:0 2px;
+}
+.admin-page-heading>div{grid-column:1;grid-row:2}
+.admin-page-back{grid-column:1;grid-row:1;color:#347F6B;text-decoration:none;font-size:14px;font-weight:700}
+.admin-page-back:hover{text-decoration:underline}
+.admin-page-kicker{color:#347F6B;font-size:11px;font-weight:800;letter-spacing:1.6px}
+.admin-page-heading h1{margin:8px 0 5px;color:#24483E;font-size:clamp(28px,4vw,38px);line-height:1.15}
+.admin-page-heading p{margin:0;color:#526A61;font-size:15px;line-height:1.7}
+.admin-environment{
+  grid-column:2;grid-row:2;align-self:start;padding:9px 13px;border:1px solid #BFD8CD;
+  border-radius:999px;background:#E1EFE9;color:#285F50;font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.admin-panel.admin-page-panel{
+  width:100%;max-width:none;max-height:none;overflow:visible;margin:0;
+  border:1px solid #D5E3DD;border-radius:18px;background:#fff;
+  box-shadow:0 18px 48px #24483E12;
+}
+.admin-page-panel .admin-header{position:static;border-radius:18px 18px 0 0}
+.admin-page-panel .admin-content{padding-bottom:30px}
+.admin-page-panel .admin-close{display:none}
+@media(max-width:700px){
+  .admin-page{padding:22px 12px 40px}
+  .admin-page-heading{grid-template-columns:1fr;gap:10px}
+  .admin-page-heading>div,.admin-page-back,.admin-environment{grid-column:1;grid-row:auto}
+  .admin-environment{justify-self:start}
+  .admin-panel.admin-page-panel{border-radius:13px}
+  .admin-page-panel .admin-header{border-radius:13px 13px 0 0}
+}

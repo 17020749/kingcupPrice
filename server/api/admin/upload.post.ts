@@ -57,7 +57,11 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const pathname = 'images/products/' + Date.now() + '-' + randomUUID() + '.' + extension;
+  const environment = process.env.VERCEL_ENV === 'production'
+    ? 'production'
+    : process.env.VERCEL_ENV === 'preview' ? 'preview' : 'development';
+  const imageFolder = environment === 'production' ? 'images/products' : `images/${environment}/products`;
+  const pathname = imageFolder + '/' + Date.now() + '-' + randomUUID() + '.' + extension;
 
   try {
     const blob = await put(pathname, file.data, {

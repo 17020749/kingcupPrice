@@ -3,10 +3,10 @@
 ## Định hướng
 
 - Nuxt 4 + Vue 3 + TypeScript.
-- Một route giao diện công khai: trang chủ `/`.
+- Trang chủ công khai `/` và trang quản trị riêng `/admin`.
 - GitHub quản lý mã nguồn; Vercel tự động deploy khi có commit.
 - Vercel Blob lưu catalog riêng tư và ảnh Public Blob.
-- Quản trị dữ liệu bằng hộp thoại trên trang chủ, không thêm trang quản trị riêng.
+- Quản trị dữ liệu tại `/admin`, không đặt nút quản trị trong trang chủ.
 
 ## Milestones
 
@@ -60,3 +60,15 @@
 - Danh sách báo giá hiện chỉ nằm trong state trình duyệt, chưa được gửi/lưu trên server.
 - Bản đầu giới hạn upload 4 MB/ảnh do request body của Vercel Functions.
 - Xóa sản phẩm chưa tự xóa ảnh cũ trên Blob; cần dọn file mồ côi có chủ đích.
+
+
+### 2026-12-22 — Admin workspace and isolated Preview data
+
+- [x] Tách giao diện quản trị thành route `/admin`.
+- [x] Gỡ nút và modal quản trị khỏi trang chủ.
+- [x] Tách catalog Preview vào `data/preview/catalog.json`; Production giữ nguyên `data/catalog.json`.
+- [x] Tách ảnh Preview vào `images/preview/products/`; Production giữ nguyên `images/products/`.
+- [x] Tạo bộ catalog demo riêng cho Preview/local trong `server/data/preview/catalog.ts`.
+- [x] Bổ sung mẫu biến môi trường riêng cho Preview và local.
+- [ ] Cấu hình các biến Preview trong Vercel và redeploy nhánh `dev`.
+- [ ] Kiểm tra đăng nhập, CRUD catalog và upload ảnh trên Preview Deployment.
