@@ -1,33 +1,17 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-20',
   devtools: { enabled: false },
-  runtimeConfig: {
-    adminPassword: '',
-    adminSessionSecret: '',
-  },
-  routeRules: {
-    // Cache the product homepage for 7 days; admin writes trigger on-demand revalidation.
-    '/': { isr: 604_800 },
-  },
-  nitro: {
-    vercel: {
-      config: {
-        // Required by Vercel for x-prerender-revalidate requests.
-        bypassToken: process.env.BYPASS_TOKEN,
-      },
-    },
-  },
+  runtimeConfig: { adminPassword: '', adminSessionSecret: '' },
+  routeRules: { '/': { isr: 604_800 } },
+  nitro: { vercel: { config: { bypassToken: process.env.BYPASS_TOKEN } } },
   css: ['~/assets/css/main.css'],
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
-      title: 'Kingcup Price — Báo giá sản phẩm',
+      title: 'Tài Chính Chọn Lọc | So sánh sản phẩm tài chính',
       meta: [
-        {
-          name: 'description',
-          content: 'Tra cứu sản phẩm và chuẩn bị danh sách yêu cầu báo giá cùng Kingcup Price.',
-        },
-        { name: 'theme-color', content: '#f5f7f2' },
+        { name: 'description', content: 'Khám phá và so sánh các sản phẩm tài chính từ nhiều đối tác.' },
+        { name: 'theme-color', content: '#101c31' },
       ],
     },
   },
