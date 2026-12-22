@@ -1,54 +1,36 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product';
-
-defineProps<{ product: Product; added: boolean }>();
-defineEmits<{ add: [product: Product] }>();
-
-const money = (value: number) => new Intl.NumberFormat('vi-VN', {
-  style: 'currency',
-  currency: 'VND',
-  maximumFractionDigits: 0,
-}).format(value);
+defineProps<{ product: Product }>();
+function openPartner(url: string) {
+  if (!url) return;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
 </script>
 
 <template>
-  <article class="product-card">
-    <div class="product-art" :class="'art-' + product.visual">
-      <img
-        v-if="product.imageUrl"
-        class="product-photo"
-        :src="product.imageUrl"
-        :alt="product.name"
-        loading="lazy"
-        decoding="async"
-      >
-      <template v-else>
-        <span class="art-orbit"></span>
-        <span class="art-shape"></span>
-      </template>
-      <b>{{ product.sku }}</b>
-      <em v-if="product.badge">{{ product.badge }}</em>
+  <article class="loan-card">
+    <div class="loan-card-brand">
+      <div class="loan-card-image">
+        <img v-if="product.logoUrl" :src="product.logoUrl" :alt="product.provider" loading="lazy">
+        <span v-else>{{ product.provider.slice(0, 1).toUpperCase() }}</span>
+      </div>
+      <div class="loan-card-heading">
+        <small>{{ product.provider }}</small>
+        <h3>{{ product.name }}</h3>
+      </div>
+      <span v-if="product.badge" class="loan-card-badge">{{ product.badge }}</span>
     </div>
-    <div class="product-body">
-      <div class="product-meta">
-        <span>{{ product.category }}</span>
-        <small>{{ product.sku }}</small>
-      </div>
-      <h3>{{ product.name }}</h3>
-      <p>{{ product.description }}</p>
-      <div class="facts">
-        <span>Đặt tối thiểu {{ product.minOrder.toLocaleString('vi-VN') }} {{ product.unit }}</span>
-        <span>{{ product.leadTime }}</span>
-      </div>
-      <div class="product-bottom">
-        <div>
-          <small>Giá tham khảo từ</small>
-          <strong>{{ money(product.priceFrom) }} <i>/ {{ product.unit }}</i></strong>
-        </div>
-        <button @click="$emit('add', product)">
-          {{ added ? '＋ Thêm tiếp' : '＋ Thêm báo giá' }}
-        </button>
-      </div>
+    <div class="loan-card-amounts">
+      <div><small>Khoản vay đầu tiên</small><strong>{{ product.firstLoanAmount || 'Xem tại đối tác' }}</strong></div>
+      <div><small>Khoản vay tối đa</small><strong>{{ product.maxLoanAmount || 'Xem tại đối tác' }}</strong></div>
     </div>
+    <div class="loan-card-meta">
+      <span>Độ tuổi</span><b>{{ product.ageRange || 'Theo điều kiện đối tác' }}</b>
+    </div>
+    <p class="loan-card-note">{{ product.description }}</p>
+    <button class="loan-card-cta" :disabled="!product.affiliateUrl" @click="openPartner(product.affiliateUrl)">
+      {{ product.affiliateUrl ? 'VAY NGAY' : 'ĐANG CẬP NHẬT' }} <span>↗</span>
+    </button>
+    <small class="loan-card-disclaimer">Điều kiện, lãi suất và phê duyệt do đơn vị cung cấp quyết định.</small>
   </article>
 </template>
