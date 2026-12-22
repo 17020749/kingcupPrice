@@ -49,13 +49,13 @@ function openPartner(url: string) {
       <span>Độ tuổi</span>
       <b>{{ product.ageRange || 'Theo điều kiện đối tác' }}</b>
     </div>
-    <div class="loan-card-meta">
+    <div v-if="product.rateInfo?.trim()" class="loan-card-meta">
       <span>Lãi suất / chi phí</span>
-      <b>{{ product.rateInfo || 'Xem tại đối tác' }}</b>
+      <b>{{ product.rateInfo }}</b>
     </div>
-    <div class="loan-card-meta">
+    <div v-if="product.termInfo?.trim()" class="loan-card-meta">
       <span>Kỳ hạn</span>
-      <b>{{ product.termInfo || 'Theo điều khoản đối tác' }}</b>
+      <b>{{ product.termInfo }}</b>
     </div>
 
     <p class="loan-card-note">Thông tin mang tính tham khảo và có thể thay đổi theo chính sách của đối tác.</p>
