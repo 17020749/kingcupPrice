@@ -10,7 +10,7 @@ const editingId = ref<string | null>(null), showForm = ref(false), uploading = r
 const showCategoryForm = ref(false), editingCategoryId = ref<string | null>(null);
 const categoryDraft = reactive({ id: '', label: '', description: '', icon: '' });
 const categoryOptions = computed(() => props.categories.filter(c => c.id !== 'all'));
-const blank = () => ({ id: '', sku: '', name: '', categoryId: categoryOptions.value[0]?.id ?? '', provider: '', productType: '', description: '', amountInfo: '', rateInfo: '', firstLoanAmount: '', maxLoanAmount: '', ageRange: '', termInfo: '', eligibility: '', affiliateUrl: '', officialUrl: '', logoUrl: '', badge: '', pros: '', cons: '', featured: false, isActive: true });
+const blank = () => ({ id: '', sku: '', name: '', categoryId: categoryOptions.value[0]?.id ?? '', provider: '', productType: '', description: '', content: '', amountInfo: '', rateInfo: '', firstLoanAmount: '', maxLoanAmount: '', ageRange: '', termInfo: '', eligibility: '', affiliateUrl: '', officialUrl: '', logoUrl: '', badge: '', pros: '', cons: '', featured: false, isActive: true });
 const draft = reactive(blank());
 const editLabel = computed(() => editingId.value ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm tài chính');
 
@@ -54,7 +54,7 @@ function createProduct() {
 function editProduct(p: Product) {
   Object.assign(draft, {
     id: p.id, sku: p.sku, name: p.name, categoryId: p.categoryId, provider: p.provider,
-    productType: p.productType, description: p.description, amountInfo: p.amountInfo, rateInfo: p.rateInfo,
+    productType: p.productType, description: p.description, content: p.content || '', amountInfo: p.amountInfo, rateInfo: p.rateInfo,
     firstLoanAmount: p.firstLoanAmount || '', maxLoanAmount: p.maxLoanAmount || '', ageRange: p.ageRange || '',
     termInfo: p.termInfo, eligibility: p.eligibility, affiliateUrl: p.affiliateUrl, officialUrl: p.officialUrl || '',
     logoUrl: p.logoUrl || '', badge: p.badge || '', pros: p.pros.join('\n'), cons: p.cons.join('\n'),
@@ -108,7 +108,7 @@ async function saveProduct() {
     const product: Product = {
       id: draft.id || crypto.randomUUID(), sku: draft.sku.trim() || draft.id.slice(0, 12),
       name: draft.name.trim(), categoryId: draft.categoryId, category: cat.label, provider: draft.provider.trim(),
-      productType: draft.productType.trim(), description: draft.description.trim(), amountInfo: draft.amountInfo.trim(),
+      productType: draft.productType.trim(), description: draft.description.trim(), content: draft.content.trim(), amountInfo: draft.amountInfo.trim(),
       rateInfo: draft.rateInfo.trim(), firstLoanAmount: draft.firstLoanAmount.trim(), maxLoanAmount: draft.maxLoanAmount.trim(),
       ageRange: draft.ageRange.trim(), termInfo: draft.termInfo.trim(), eligibility: draft.eligibility.trim(),
       affiliateUrl: draft.affiliateUrl.trim(), ...(draft.officialUrl.trim() ? { officialUrl: draft.officialUrl.trim() } : {}),
@@ -166,7 +166,8 @@ async function removeProduct(p: Product) {
 <label>Tên sản phẩm<input v-model="draft.name" required maxlength="140"></label><label>Đơn vị / thương hiệu cung cấp<input v-model="draft.provider" required maxlength="100"></label>
 <label>Danh mục<select v-model="draft.categoryId" required><option disabled value="">Chọn danh mục</option><option v-for="c in categoryOptions" :key="c.id" :value="c.id">{{c.label}}</option></select></label><label>Loại sản phẩm<input v-model="draft.productType" maxlength="100"></label>
 <label>Mã nội bộ<input v-model="draft.sku" maxlength="60"></label><label>Nhãn nổi bật<input v-model="draft.badge" maxlength="40" placeholder="Ví dụ: Được quan tâm"></label>
-<label class="admin-wide">Mô tả ngắn<textarea v-model="draft.description" rows="2" maxlength="500"></textarea></label>
+<label class="admin-wide">Mô tả sản phẩm<textarea v-model="draft.description" rows="2" maxlength="500" placeholder="Mô tả ngắn gọn về sản phẩm"></textarea></label>
+<label class="admin-wide">Nội dung sản phẩm<textarea v-model="draft.content" rows="5" maxlength="3000" placeholder="Thông tin chi tiết, điểm nổi bật và lưu ý về sản phẩm"></textarea><small>Nội dung sẽ hiển thị bên dưới phần mô tả trên thẻ sản phẩm.</small></label>
 <label>Khoản vay đầu tiên<input v-model="draft.firstLoanAmount" placeholder="Ví dụ: 1.000.000đ"></label><label>Khoản vay tối đa<input v-model="draft.maxLoanAmount" placeholder="Ví dụ: 20.000.000đ"></label>
 <label>Độ tuổi áp dụng<input v-model="draft.ageRange" placeholder="Ví dụ: 18–60 tuổi"></label><label>Lãi suất / chi phí<input v-model="draft.rateInfo" placeholder="Ghi rõ nguồn và điều kiện"></label>
 <label>Kỳ hạn / điều khoản<input v-model="draft.termInfo"></label><label>Điều kiện cơ bản<input v-model="draft.eligibility"></label>

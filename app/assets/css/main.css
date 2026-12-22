@@ -627,3 +627,100 @@
   .admin-panel.admin-page-panel{border-radius:13px}
   .admin-page-panel .admin-header{border-radius:13px 13px 0 0}
 }
+
+
+/* Product cards: large visual, focused copy and responsive layout */
+.loan-card-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:22px;
+}
+.loan-card{
+  min-width:0;
+  padding:18px;
+  gap:0;
+  overflow:hidden;
+  border:1px solid #D5E3DD;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 8px 24px #24483E0D;
+}
+.loan-card-image{
+  width:100%;
+  height:210px;
+  min-height:210px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  margin:0 0 19px;
+  border:1px solid #E3EBE7;
+  border-radius:10px;
+  background:linear-gradient(145deg,#F5F9F7,#EAF3EF);
+  color:#347F6B;
+  font:700 42px Georgia,serif;
+}
+.loan-card-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  padding:12px;
+}
+.loan-card-body{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  min-width:0;
+}
+.loan-card-title{
+  margin:0 0 10px;
+  color:#24483E;
+  font:700 22px/1.3 Inter,'DM Sans',sans-serif;
+  overflow-wrap:anywhere;
+}
+.loan-card-description{
+  margin:0 0 12px;
+  color:#526A61;
+  font-size:14px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.loan-card-content{
+  margin:0 0 18px;
+  color:#526A61;
+  font-size:13px;
+  line-height:1.8;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+.loan-card-cta{
+  flex:0 0 auto;
+  width:100%;
+  margin-top:18px;
+  padding:14px 16px;
+  border:0;
+  border-radius:8px;
+  background:#347F6B;
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+}
+.loan-card-cta:hover:not(:disabled){background:#286D5B}
+.loan-card-cta:disabled{background:#EAF0ED;color:#87958E;cursor:not-allowed}
+@media(max-width:1000px){
+  .loan-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .loan-card-image{height:190px;min-height:190px}
+}
+@media(max-width:700px){
+  .loan-card-grid{grid-template-columns:1fr;gap:15px}
+  .loan-card{padding:15px;border-radius:12px}
+  .loan-card-image{height:clamp(190px,58vw,260px);min-height:190px;margin-bottom:16px}
+  .loan-card-image img{padding:10px}
+  .loan-card-title{font-size:20px}
+  .loan-card-description{font-size:14px}
+  .loan-card-content{font-size:13px}
+  .loan-card-cta{margin-top:14px}
+}
+@media(min-width:701px) and (max-width:1000px){
+  .loan-card-image{height:200px;min-height:200px}
+}
