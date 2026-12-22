@@ -1,12 +1,30 @@
 import { get, head, put } from '@vercel/blob';
 import type { CatalogData, Product, ProductCategory } from '../../app/types/product';
+import { createPreviewCatalog } from '../data/preview/catalog';
 
-const CATALOG_PATH = 'data/catalog.json';
+function getDeploymentEnvironment(): 'production' | 'preview' | 'development' {
+  const value = process.env.VERCEL_ENV;
+  return value === 'production' ? 'production' : value === 'preview' ? 'preview' : 'development';
+}
+
+function getCatalogPath(): string {
+  const environment = getDeploymentEnvironment();
+  // Keep the existing production object path unchanged for backward compatibility.
+  return environment === 'production' ? 'data/catalog.json' : `data/${environment}/catalog.json`;
+}
 type PublicBlobOptions = { access: 'public' };
 type PrivateBlobOptions = { access: 'private'; storeId: string; useCache?: false };
 type CatalogBlobOptions = PublicBlobOptions | PrivateBlobOptions;
 
-function getPrivateCatalogStoreId(): string | null { return process.env.BLOB_CATALOG_STORE_ID?.trim() || null; }
+function getPrivateCatalogStoreId(): string | null {
+  const environment = getDeploymentEnvironment();
+  const configured = environment === 'preview'
+    ? process.env.BLOB_CATALOG_PREVIEW_STORE_ID || process.env.BLOB_CATALOG_STORE_ID
+    : environment === 'development'
+      ? process.env.BLOB_CATALOG_DEV_STORE_ID || process.env.BLOB_CATALOG_PREVIEW_STORE_ID || process.env.BLOB_CATALOG_STORE_ID
+      : process.env.BLOB_CATALOG_STORE_ID;
+  return configured?.trim() || null;
+}
 function getCatalogBlobOptions(): CatalogBlobOptions {
   const storeId = getPrivateCatalogStoreId();
   return storeId ? { access: 'private', storeId, useCache: false } : { access: 'public' };
@@ -14,17 +32,21 @@ function getCatalogBlobOptions(): CatalogBlobOptions {
 function makeDefaultCatalog(): CatalogData {
   return { schemaVersion: 2, categories: [], products: [], updatedAt: new Date().toISOString() };
 }
+
+function makeInitialCatalog(): CatalogData {
+  return getDeploymentEnvironment() === 'production' ? makeDefaultCatalog() : createPreviewCatalog();
+}
 function isBlobNotFound(error: any): boolean { return error?.name === 'BlobNotFoundError' || error?.statusCode === 404; }
 async function readCatalogFromBlob(options: CatalogBlobOptions): Promise<CatalogData | null> {
   try {
-    const result = await get(CATALOG_PATH, options);
+    const result = await get(getCatalogPath(), options);
     if (!result || result.statusCode !== 200 || !result.stream) return null;
     return normaliseCatalog(await new Response(result.stream).json());
   } catch (error) { if (isBlobNotFound(error)) return null; throw error; }
 }
 async function writeCatalogToBlob(catalog: CatalogData, etag?: string): Promise<void> {
   const options = getCatalogBlobOptions();
-  await put(CATALOG_PATH, JSON.stringify(catalog), {
+  await put(getCatalogPath(), JSON.stringify(catalog), {
     access: options.access, ...(options.access === 'private' ? { storeId: options.storeId } : {}),
     addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json; charset=utf-8',
     cacheControlMaxAge: 60, ...(etag ? { ifMatch: etag } : {}),
@@ -110,14 +132,14 @@ export async function getCatalog(): Promise<CatalogData> {
   if (!privateStoreId) {
     const existing = await readCatalogFromBlob({ access: 'public' });
     if (existing) return existing;
-    const initial = makeDefaultCatalog(); await writeCatalogToBlob(initial); return initial;
+    const initial = makeInitialCatalog(); await writeCatalogToBlob(initial); return initial;
   }
   const privateOptions: PrivateBlobOptions = { access: 'private', storeId: privateStoreId, useCache: false };
   const existing = await readCatalogFromBlob(privateOptions);
   if (existing) return existing;
   const legacy = await readCatalogFromBlob({ access: 'public' });
   // Do not migrate old product data. Start with an empty catalog instead.
-  const initial = legacy?.schemaVersion === 2 ? legacy : makeDefaultCatalog();
+  const initial = legacy?.schemaVersion === 2 ? legacy : makeInitialCatalog();
   await writeCatalogToBlob(initial);
   console.info('[catalog] Initialized clean catalog in private Blob.');
   return initial;
@@ -128,7 +150,7 @@ export async function saveCatalog(input: unknown): Promise<CatalogData> {
   const payload = input && typeof input === 'object' ? { ...(input as Record<string, unknown>), schemaVersion: 2 } : input;
   const next = normaliseCatalog(payload), storeId = getPrivateCatalogStoreId();
   try {
-    const current = storeId ? await head(CATALOG_PATH, { storeId }) : await head(CATALOG_PATH);
+    const current = storeId ? await head(getCatalogPath(), { storeId }) : await head(getCatalogPath());
     await writeCatalogToBlob(next, current.etag);
   } catch (error: any) {
     if (isBlobNotFound(error)) await writeCatalogToBlob(next);

@@ -7,6 +7,8 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.preview.example
+!.env.development.example
 *.log
 .DS_Store
 Thumbs.db

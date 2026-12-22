@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import type { CatalogData } from '~/types/product';
-
 const catalog = await useProductCatalog();
 const { categories, category, sort, filtered } = catalog;
-const adminOpen = ref(false);
-function onCatalogSaved(next: CatalogData) { catalog.setCatalog(next); }
 
 useHead({
   title: 'Tài Chính Chọn Lọc | Tổng hợp sản phẩm vay',
@@ -80,9 +75,7 @@ useHead({
       <div class="finance-container finance-footer-bottom">
         <span>© 2026 Tài Chính Chọn Lọc</span>
         <div><a href="#disclosure">Công bố affiliate</a><a href="#disclosure">Lưu ý sử dụng</a></div>
-        <button class="finance-admin-trigger" @click="adminOpen = true">Quản trị</button>
       </div>
     </footer>
-    <AdminPanel :open="adminOpen" :products="catalog.products.value" :categories="categories" @close="adminOpen = false" @saved="onCatalogSaved"/>
   </div>
 </template>
