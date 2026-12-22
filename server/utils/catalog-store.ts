@@ -150,7 +150,7 @@ export async function saveCatalog(input: unknown): Promise<CatalogData> {
   const payload = input && typeof input === 'object' ? { ...(input as Record<string, unknown>), schemaVersion: 2 } : input;
   const next = normaliseCatalog(payload), storeId = getPrivateCatalogStoreId();
   try {
-    const current = storeId ? await head(CATALOG_PATH, { storeId }) : await head(getCatalogPath());
+    const current = storeId ? await head(getCatalogPath(), { storeId }) : await head(getCatalogPath());
     await writeCatalogToBlob(next, current.etag);
   } catch (error: any) {
     if (isBlobNotFound(error)) await writeCatalogToBlob(next);
