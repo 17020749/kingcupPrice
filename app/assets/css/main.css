@@ -227,3 +227,139 @@
   .admin-manager-section .admin-toolbar .admin-primary{white-space:nowrap}
 }
 @media(max-width:420px){.finance-nav-cta{font-size:8px;padding:10px}.finance-brand b{font-size:10px}}
+
+
+/* Cam dat - Kem theme: global, category navigation, loan cards and admin categories */
+:root{
+  --f-ink:#593626;
+  --f-muted:#8b776b;
+  --f-line:#eadfd5;
+  --f-navy:#9b4f2f;
+  --f-gold:#c66b42;
+  --f-paper:#fbf6f0;
+}
+.finance-site{background:#fbf6f0;color:#593626}
+.finance-header{background:#fffaf5ed;border-color:#eee2d8}
+.finance-brand{color:#593626}
+.finance-brand-mark{background:#9b4f2f;color:#fff}
+.finance-brand-mark span{color:#f0c9a8}
+.finance-brand b{color:#593626}
+.finance-brand small,.finance-nav-links a{color:#947b6c}
+.finance-nav-links a:hover{color:#c66b42}
+.finance-nav-cta{background:#9b4f2f;color:#fff}
+.finance-nav-cta span{color:#f0c9a8}
+.finance-footer{background:#593626}
+.finance-footer-main>a:last-child,.finance-footer-bottom a{color:#f0c9a8}
+.finance-footer-bottom{border-top-color:#ffffff30}
+.finance-admin-trigger{color:#e9cdb9}
+
+.loan-intro{
+  background:
+    radial-gradient(ellipse at 84% 8%,#f0c9a866 0,transparent 37%),
+    radial-gradient(ellipse at 5% 100%,#f4e5d8 0,transparent 40%),
+    #fbf6f0;
+  color:#593626;
+}
+.loan-intro:before,.loan-intro:after{border-color:#c66b4230}
+.loan-intro:before{box-shadow:0 0 0 28px #c66b4210,0 0 0 58px #c66b4208}
+.loan-intro:after{background:#f0c9a833}
+.loan-intro .finance-kicker{color:#a65c3a}
+.loan-intro h1{color:#593626}
+.loan-intro h1 em{color:#c66b42}
+.loan-intro p{color:#8b776b}
+.loan-intro-side{border-color:#efdfd2;background:#fffaf5e8;box-shadow:0 14px 35px #75472b12}
+.loan-intro-side b{color:#c66b42}
+.loan-intro-side span{color:#8b776b}
+
+.loan-list-section{background:#fbf6f0}
+.loan-list-heading h2{color:#593626}
+.loan-list-heading .finance-kicker{color:#a65c3a}
+.loan-list-heading label{color:#8b776b}
+.loan-list-heading select{border-color:#eadfd5;background:#fffaf6;color:#593626}
+
+/* Category chips / filters */
+.loan-filter-tabs button{
+  border-color:#eadfd5;background:#fffaf6;color:#8b776b;
+}
+.loan-filter-tabs button:hover{border-color:#d9ad91;background:#fff4eb;color:#9b4f2f}
+.loan-filter-tabs button.active{border-color:#9b4f2f;background:#9b4f2f;color:#fff;box-shadow:0 4px 12px #9b4f2f20}
+
+/* Category tiles, where used on the broader directory layout */
+.finance-category-section{background:#fbf6f0}
+.finance-section-intro h2,.finance-knowledge h2{color:#593626}
+.finance-section-intro p,.finance-knowledge>div:first-child>p{color:#8b776b}
+.finance-category-tile{
+  border-color:#eadfd5;background:#fffaf6;color:#593626;
+}
+.finance-category-tile:hover,.finance-category-tile.selected{
+  border-color:#d7a98c;background:#fff1e7;box-shadow:0 9px 22px #9b4f2f0d;
+}
+.finance-category-icon{background:#f7e9de;color:#a85b38}
+.finance-category-tile>b{color:#593626}
+.finance-category-tile small{color:#927d70}
+.finance-category-tile>i{color:#c66b42}
+
+/* Loan cards */
+.loan-card-grid{gap:18px}
+.loan-card{
+  border-color:#eee2d8;background:#fffdfb;
+  box-shadow:0 5px 20px #75472b0b;
+}
+.loan-card:before{background:linear-gradient(90deg,#9b4f2f,#c66b42,#f0c9a8)}
+.loan-card:after{border-color:#efd9c9;box-shadow:0 0 0 13px #fbf6f0,0 0 0 14px #f3e5da}
+.loan-card:hover{border-color:#dfb99f;box-shadow:0 15px 35px #75472b16}
+.loan-card-image{border-color:#efdfd2;background:#fbf1e9;color:#9b4f2f}
+.loan-card-heading small{color:#a65c3a}
+.loan-card-heading h3{color:#593626}
+.loan-card-badge{background:#f8e9de;color:#a65332}
+.loan-card-amounts{
+  border-color:#f0e2d7;
+  background:linear-gradient(110deg,#f8eee6,#fff9f4);
+}
+.loan-card-amounts small{color:#927d70}
+.loan-card-amounts strong{color:#9b4f2f}
+.loan-card-amounts div+div{border-left-color:#ead9cc}
+.loan-card-meta{border-bottom-color:#f0e7df}
+.loan-card-meta span{color:#9a877b}
+.loan-card-meta b{color:#674735}
+.loan-card-note{color:#927f73}
+.loan-card-cta{background:#c66b42;color:#fff;box-shadow:none}
+.loan-card-cta:hover:not(:disabled){background:#a95532;box-shadow:0 7px 17px #9b4f2f24}
+.loan-card-cta span{background:#ffffff24;color:#fff4e9}
+.loan-card-cta:disabled{background:#eee5de;color:#9a897f;box-shadow:none}
+.loan-card-disclaimer{color:#a6968b}
+.finance-disclosure{border-color:#eee2d8;background:#fffdfb;color:#8b776b}
+.finance-disclosure b{color:#c66b42}
+.finance-empty{border-color:#e8d5c6;background:#fffdfb}
+.finance-empty button{background:#9b4f2f}
+
+/* Admin category/product manager */
+.admin-panel{border-color:#eadfd5;background:#fffaf6}
+.admin-header{border-bottom-color:#eee2d8;background:#fffaf6ed}
+.admin-header small{color:#b36a46}
+.admin-header h2{color:#593626}
+.admin-close{border-color:#eadfd5;background:#fffaf6;color:#75472f}
+.admin-primary{background:#9b4f2f;color:#fff}
+.admin-primary:hover{background:#854126}
+.admin-secondary{border-color:#eadfd5;background:#fffaf6;color:#805b48}
+.admin-danger{border-color:#efd8cc;background:#fff7f2;color:#a6533d}
+.admin-product-form{border-color:#eadfd5;background:#fbf3ec}
+.admin-product-form input,.admin-product-form select,.admin-product-form textarea{
+  border-color:#e8d9cc;background:#fffdfb;color:#593626;
+}
+.admin-success{border-color:#e3e9d6;background:#f6f7ed;color:#647b48}
+.admin-error{border-color:#efd8cc;background:#fff4ef;color:#a6533d}
+.admin-manager-section{border-bottom-color:#eadfd5}
+.admin-category-row{border-bottom-color:#f0e6de}
+.admin-category-icon{border-color:#ecdacc;background:linear-gradient(145deg,#f8e9de,#fffaf6);color:#a85b38}
+.admin-empty-note{border-color:#e8d5c6;background:#fff7f0;color:#927d70}
+.admin-manager-section .admin-toolbar{border-bottom-color:#f0e6de}
+.admin-manager-section .admin-toolbar b{color:#593626}
+.admin-manager-section .admin-primary{background:#9b4f2f}
+.admin-manager-section .admin-product-form{border-color:#eadfd5;background:#fbf3ec}
+.admin-category-row .admin-product-info small{color:#9a877b}
+.admin-product-placeholder{border-color:#ecdacc;background:#fbf1e9;color:#a85b38}
+@media(max-width:700px){
+  .loan-card{border-color:#eee2d8;background:#fffdfb}
+  .admin-panel{background:#fffaf6}
+}
