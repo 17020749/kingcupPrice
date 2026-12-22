@@ -827,17 +827,34 @@
 .loan-card-cta{margin-top:auto;padding:13px 12px;font-size:12px}
 @media(max-width:900px){
   .loan-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .loan-card-visual{height:185px}
+  .loan-card-visual{height:auto}
 }
 @media(max-width:700px){
   .loan-card-grid{grid-template-columns:1fr;gap:14px}
   .loan-card{padding:14px}
-  .loan-card-visual{height:clamp(210px,62vw,280px);margin-bottom:14px}
-  .loan-card-product-image{padding:10px;max-width:100%;max-height:100%}
-  .loan-card-heading h3{font-size:19px}
-  .loan-card-description{font-size:13px}
-  .loan-card-content{font-size:12px}
-  .loan-card-amounts{padding:13px 11px}
-  .loan-card-amounts strong{font-size:14px}
-  .loan-card-meta b{max-width:58%}
+  .loan-card-visual{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:auto;
+  min-height:0;
+  margin:0 0 15px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.loan-card-product-image{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:none;
+  object-fit:initial;
+  object-position:center;
+  padding:0;
+  margin:0 auto;
+  box-sizing:border-box;
 }
