@@ -107,6 +107,7 @@ export function normaliseCatalog(input: unknown): CatalogData {
       id, sku, name, categoryId, category: categoryMap.get(categoryId)!, provider,
       productType: String(raw.productType ?? '').trim().slice(0, 100),
       description: String(raw.description ?? '').trim().slice(0, 500),
+      content: String(raw.content ?? '').trim().slice(0, 3000),
       amountInfo: String(raw.amountInfo ?? 'Thông tin tại đối tác').trim().slice(0, 160),
       rateInfo: String(raw.rateInfo ?? 'Kiểm tra tại đơn vị cung cấp').trim().slice(0, 160),
       firstLoanAmount: String(raw.firstLoanAmount ?? raw.amountInfo ?? 'Xem tại đối tác').trim().slice(0, 100),
