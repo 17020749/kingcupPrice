@@ -21,7 +21,7 @@ useHead({
     <header class="finance-header">
       <div class="finance-container finance-nav">
         <a class="finance-brand" href="#top" aria-label="Tài Chính Chọn Lọc">
-          <span class="finance-brand-mark">F<span>.</span></span>
+          <span class="finance-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 8.2h16v10.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V8.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8.2 6.1 4.8h11.8L20 8.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.2 13.2h4.5" stroke="#B5D9CD" stroke-width="2" stroke-linecap="round"/><circle cx="14.1" cy="13.2" r="1.1" fill="#B5D9CD"/></svg></span>
           <span><b>TÀI CHÍNH</b><small>CHỌN LỌC</small></span>
         </a>
         <nav class="finance-nav-links">
@@ -73,7 +73,7 @@ useHead({
 
     <footer id="about" class="finance-footer">
       <div class="finance-container finance-footer-main">
-        <a class="finance-brand finance-brand-light" href="#top"><span class="finance-brand-mark">F<span>.</span></span><span><b>TÀI CHÍNH</b><small>CHỌN LỌC</small></span></a>
+        <a class="finance-brand finance-brand-light" href="#top"><span class="finance-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 8.2h16v10.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V8.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8.2 6.1 4.8h11.8L20 8.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.2 13.2h4.5" stroke="#B5D9CD" stroke-width="2" stroke-linecap="round"/><circle cx="14.1" cy="13.2" r="1.1" fill="#B5D9CD"/></svg></span><span><b>TÀI CHÍNH</b><small>CHỌN LỌC</small></span></a>
         <p>Tổng hợp thông tin các chương trình vay từ nhiều đơn vị cung cấp.</p>
         <a href="#top">Lên đầu trang ↑</a>
       </div>
